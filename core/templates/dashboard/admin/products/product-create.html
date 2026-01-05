@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+{% block content %}
+  {% block title %}<title>افزودن محصول جدید</title> {% endblock title %}
+  {% block extra_css %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        .hover-orange:hover { background-color: #d63e20; }
+        .hover-light-blue:hover { background-color: #3f6b66; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-item.active {
+            background-color: #ef4b26;
+        }
+        
+        .form-input {
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus {
+            border-color: #ef4b26;
+            box-shadow: 0 0 0 3px rgba(239, 75, 38, 0.1);
+        }
+        
+        .django-field {
+            width: 100%;
+        }
+        
+        .django-field input,
+        .django-field select,
+        .django-field textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        
+        .django-field input:focus,
+        .django-field select:focus,
+        .django-field textarea:focus {
+            outline: none;
+            border-color: #ef4b26;
+            box-shadow: 0 0 0 3px rgba(239, 75, 38, 0.1);
+        }
+        
+        .django-field .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0 0;
+            color: #ef4444;
+            font-size: 0.875rem;
+        }
+        
+        .django-field label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .variant-row {
+            transition: all 0.3s ease;
+        }
+        
+        .variant-row:hover {
+            background-color: #f9fafb;
+        }
+        
+        .toast {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  {% endblock extra_css %}
+ <body class="bg-gray-50 h-full">
+  <div class="flex h-full min-h-full">
+  
+  <!-- Sidebar -->
+   <aside class="w-64 custom-dark-green text-white shadow-lg">
+    <div class="p-6 border-b border-gray-600">
+     <h1 class="text-xl font-bold text-center">پنل مدیریت</h1>
+     <p class="text-sm text-gray-300 text-center mt-2">سیستم مدیریت محتوا</p>
+    </div>
+    <nav class="mt-6">
+     <ul class="space-y-2 px-4">
+      <li><a href="{% url 'dashboard:admin:home' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+        </svg> داشبورد </a></li>
+      <li><a href="#" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg> کاربران </a></li>
+      <li><a href="{% url 'dashboard:admin:product-list' %}" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+        </svg> محصولات </a></li>
+      <li><a href="{% url 'dashboard:admin:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+        </svg> سفارشات </a></li>
+      <li><a href="{% url 'dashboard:admin:review-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path> <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+        </svg> نظرات و کامنت ها </a></li>
+      <li><a href="{% url 'dashboard:admin:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg> امنیت </a></li>
+      <li><a href="{% url 'dashboard:admin:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+        </svg> ویرایش پروفایل </a></li>
+      <li><a href="#" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+        </svg> تنظیمات </a></li>
+     </ul>
+    </nav>
+   </aside>
+   <!-- Main Content -->
+   <main class="flex-1 overflow-auto">
+   <!-- Header -->
+    <header class="bg-white shadow-sm border-b px-6 py-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <h2 class="text-2xl font-bold text-dark-green">افزودن محصول جدید</h2>
+       <p class="text-gray-600 mt-1">ایجاد محصول جدید با تنوع‌های مختلف</p>
+      </div>
+      <div class="flex items-center space-x-4 space-x-reverse"><button class="relative p-2 text-gray-600 hover:text-orange transition-colors">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"></path>
+        </svg><span class="absolute top-0 right-0 w-2 h-2 custom-orange rounded-full"></span> </button> <button class="custom-orange hover-orange text-white px-4 py-2 rounded-lg font-medium transition-colors"> خروج </button>
+      </div>
+     </div>
+    </header><!-- Content Area -->
+    <div class="p-6">
+     <div class="max-w-6xl mx-auto"><!-- 
+                    ============================================
+                    DJANGO FORM INTEGRATION INSTRUCTIONS:
+                    ============================================
+                    
+                    In your Django view, use formsets for variants:
+                    
+                    from django.forms import inlineformset_factory
+                    
+                    ProductVariantFormSet = inlineformset_factory(
+                        ProductModel,
+                        ProductVariantModel,
+                        fields=('grind_type', 'weight', 'price', 'discount_percent', 'stock'),
+                        extra=1,
+                        can_delete=True
+                    )
+                    
+                    In template:
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ product_form.as_p }}
+                        {{ variant_formset.management_form }}
+                        {% for form in variant_formset %}
+                            {{ form.as_p }}
+                        {% endfor %}
+                    </form>
+                    ============================================
+                    -->
+      <form id="productForm" method="post" enctype="multipart/form-data"><!-- CSRF Token Placeholder --> <!-- Product Basic Information -->
+       <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+        <div class="flex items-center mb-6 pb-4 border-b-2 border-gray-200">
+         <svg class="w-7 h-7 text-orange ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+         </svg>
+         <h3 class="text-xl font-bold text-gray-800">اطلاعات اصلی محصول</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6"><!-- Title Field -->
+         <div class="md:col-span-2 django-field"><label for="id_title" class="block text-sm font-semibold text-gray-700 mb-2"> عنوان محصول <span class="text-red-500">*</span> </label> <input type="text" id="id_title" name="title" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="نام محصول را وارد کنید" required>
+         </div><!-- Category Field -->
+         <div class="django-field"><label for="id_category" class="block text-sm font-semibold text-gray-700 mb-2"> دسته‌بندی <span class="text-red-500">*</span> </label> <select id="id_category" name="category" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" required> <option value="">انتخاب دسته‌بندی</option> <!-- Django will populate options --> </select>
+         </div><!-- Status Field -->
+         <div class="django-field"><label for="id_status" class="block text-sm font-semibold text-gray-700 mb-2"> وضعیت <span class="text-red-500">*</span> </label> <select id="id_status" name="status" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" required> <option value="active">فعال</option> <option value="inactive">غیرفعال</option> </select>
+         </div><!-- Slug Field -->
+         <div class="md:col-span-2 django-field"><label for="id_slug" class="block text-sm font-semibold text-gray-700 mb-2"> نامک (Slug) <span class="text-red-500">*</span> </label> <input type="text" id="id_slug" name="slug" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="product-slug" required>
+          <p class="text-sm text-gray-500 mt-1">نامک برای URL محصول استفاده می‌شود</p>
+         </div><!-- Price Field -->
+         <div class="django-field"><label for="id_price" class="block text-sm font-semibold text-gray-700 mb-2"> قیمت پایه (تومان) <span class="text-red-500">*</span> </label> <input type="number" id="id_price" name="price" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="150000" min="0" required>
+         </div><!-- Discount Percent Field -->
+         <div class="django-field"><label for="id_discount_percent" class="block text-sm font-semibold text-gray-700 mb-2"> درصد تخفیف (%) </label> <input type="number" id="id_discount_percent" name="discount_percent" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="0" min="0" max="100" value="0">
+         </div><!-- Grind Type Field -->
+         <div class="md:col-span-2 django-field"><label for="id_grind_type" class="block text-sm font-semibold text-gray-700 mb-2"> نوع آسیاب <span class="text-red-500">*</span> </label> <select id="id_grind_type" name="grind_type" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" required> <option value="">انتخاب نوع آسیاب</option> <!-- Django will populate from ProductGrindTypeModel --> <option value="1">دانه کامل</option> <option value="2">اسپرسو</option> <option value="3">فیلتر</option> <option value="4">ترک</option> </select>
+         </div><!-- Brief Description Field -->
+         <div class="md:col-span-2 django-field"><label for="id_brief_description" class="block text-sm font-semibold text-gray-700 mb-2"> توضیحات مختصر <span class="text-red-500">*</span> </label> <input type="text" id="id_brief_description" name="brief_description" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="توضیحات کوتاه محصول" maxlength="100" required>
+         </div><!-- Description Field -->
+         <div class="md:col-span-2 django-field"><label for="id_description" class="block text-sm font-semibold text-gray-700 mb-2"> توضیحات کامل <span class="text-red-500">*</span> </label> <textarea id="id_description" name="description" rows="6" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none resize-none" placeholder="توضیحات کامل و جزئیات محصول را وارد کنید..." required></textarea>
+         </div><!-- Image Upload Field with Preview -->
+         <div class="md:col-span-2 django-field"><label class="block text-sm font-semibold text-gray-700 mb-2"> تصویر محصول <span class="text-red-500">*</span> </label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4"><!-- Upload Area -->
+           <div class="md:col-span-2">
+            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-orange transition-colors"><input type="file" id="id_image" name="image" accept="image/" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
+             <p class="text-xs text-gray-400 mt-2">فرمت‌های مجاز: JPG, PNG, GIF (حداکثر 5MB)</p>
+            </div>
+           </div><!-- Preview Area -->
+           <div class="md:col-span-1">
+            <div id="imagePreviewContainer" class="border-2 border-gray-300 rounded-lg p-4 h-full flex items-center justify-center bg-gray-50">
+             <div id="noImagePlaceholder" class="text-center">
+              <svg class="w-16 h-16 text-gray-400 mx-auto mb-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+              </svg>
+              <p class="text-xs text-gray-500">پیش‌نمایش تصویر</p>
+             </div><img id="imagePreview" src="" alt="پیش‌نمایش" class="hidden max-w-full max-h-48 rounded-lg object-contain">
+            </div>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div><!-- Product Variants Section -->
+       <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-gray-200">
+         <div class="flex items-center">
+          <svg class="w-7 h-7 text-orange ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+          </svg>
+          <div>
+           <h3 class="text-xl font-bold text-gray-800">تنوع‌های محصول (Variants)</h3>
+           <p class="text-sm text-gray-500 mt-1">وزن، نوع آسیاب، قیمت و موجودی هر تنوع</p>
+          </div>
+         </div><button type="button" id="addVariantBtn" class="custom-orange hover-orange text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+          <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"></path>
+          </svg> افزودن تنوع </button>
+        </div><!-- Variants Container -->
+        <div id="variantsContainer" class="space-y-4"><!-- Variant rows will be added here dynamically -->
+        </div><!-- Empty State -->
+        <div id="emptyState" class="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg">
+         <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="currentColor" viewbox="0 0 20 20"><path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"></path>
+         </svg>
+         <p class="text-gray-500 font-medium mb-2">هنوز تنوعی اضافه نشده است</p>
+         <p class="text-sm text-gray-400">برای افزودن تنوع جدید روی دکمه "افزودن تنوع" کلیک کنید</p>
+        </div>
+       </div><!-- Form Actions -->
+       <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between gap-4"><a href="#products-list" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center">
+          <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path>
+          </svg> انصراف </a> <button type="submit" class="custom-orange hover-orange text-white px-8 py-3 rounded-lg font-medium transition-colors flex items-center">
+          <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+          </svg> ذخیره محصول </button>
+        </div>
+       </div>
+      </form>
+     </div>
+    </div>
+   </main>
+  </div><!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50"></div>
+  <script>
+        let variantCounter = 0;
+
+        // Show toast message
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast px-6 py-4 rounded-lg shadow-lg text-white font-medium ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            toast.textContent = message;
+            
+            const container = document.getElementById('toastContainer');
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Create variant row HTML
+        function createVariantRow(index) {
+            return `
+                <div class="variant-row border-2 border-gray-200 rounded-lg p-6 relative" data-variant-index="${index}">
+                    <button 
+                        type="button" 
+                        class="remove-variant absolute top-4 left-4 text-red-500 hover:text-red-700 transition-colors"
+                        onclick="removeVariant(${index})"
+                    >
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 custom-orange rounded-full flex items-center justify-center text-white font-bold ml-3">
+                            ${index + 1}
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">تنوع شماره ${index + 1}</h4>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <!-- Grind Type -->
+                        <div class="django-field">
+                            <label for="id_variant_${index}_grind_type" class="block text-sm font-semibold text-gray-700 mb-2">
+                                نوع آسیاب <span class="text-red-500">*</span>
+                            </label>
+                            <select 
+                                id="id_variant_${index}_grind_type" 
+                                name="variant_${index}_grind_type"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                required
+                            >
+                                <option value="">انتخاب آسیاب</option>
+                                <!-- Django will populate from ProductGrindTypeModel -->
+                                <option value="1">دانه کامل</option>
+                                <option value="2">اسپرسو</option>
+                                <option value="3">فیلتر</option>
+                                <option value="4">ترک</option>
+                            </select>
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="django-field">
+                            <label for="id_variant_${index}_weight" class="block text-sm font-semibold text-gray-700 mb-2">
+                                وزن <span class="text-red-500">*</span>
+                            </label>
+                            <select 
+                                id="id_variant_${index}_weight" 
+                                name="variant_${index}_weight"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                required
+                            >
+                                <option value="">انتخاب وزن</option>
+                                <!-- Django will populate from ProductCoffeeWeightModel -->
+                                <option value="1">250 گرم</option>
+                                <option value="2">500 گرم</option>
+                                <option value="3">1000 گرم</option>
+                            </select>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="django-field">
+                            <label for="id_variant_${index}_price" class="block text-sm font-semibold text-gray-700 mb-2">
+                                قیمت (تومان) <span class="text-red-500">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                id="id_variant_${index}_price" 
+                                name="variant_${index}_price"
+                                class="variant-price form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                placeholder="150000"
+                                min="0"
+                                data-variant-index="${index}"
+                                required
+                            >
+                        </div>
+
+                        <!-- Discount -->
+                        <div class="django-field">
+                            <label for="id_variant_${index}_discount" class="block text-sm font-semibold text-gray-700 mb-2">
+                                تخفیف (%)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="id_variant_${index}_discount" 
+                                name="variant_${index}_discount_percent"
+                                class="variant-discount form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                placeholder="0"
+                                min="0"
+                                max="100"
+                                data-variant-index="${index}"
+                            >
+                        </div>
+
+                        <!-- Stock -->
+                        <div class="django-field">
+                            <label for="id_variant_${index}_stock" class="block text-sm font-semibold text-gray-700 mb-2">
+                                موجودی <span class="text-red-500">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                id="id_variant_${index}_stock" 
+                                name="variant_${index}_stock"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                placeholder="50"
+                                min="0"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Final Price Display -->
+                    <div class="mt-4 bg-green-50 border-2 border-green-200 rounded-lg p-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-green-800">قیمت نهایی:</span>
+                            <span id="finalPrice_${index}" class="text-xl font-bold text-green-900">0 تومان</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Add new variant
+        function addVariant() {
+            const container = document.getElementById('variantsContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            emptyState.style.display = 'none';
+            
+            const variantHTML = createVariantRow(variantCounter);
+            container.insertAdjacentHTML('beforeend', variantHTML);
+            
+            // Add event listeners for price calculation
+            const priceInput = document.getElementById(`id_variant_${variantCounter}_price`);
+            const discountInput = document.getElementById(`id_variant_${variantCounter}_discount`);
+            
+            if (priceInput) {
+                priceInput.addEventListener('input', () => calculateVariantPrice(variantCounter));
+            }
+            if (discountInput) {
+                discountInput.addEventListener('input', () => calculateVariantPrice(variantCounter));
+            }
+            
+            variantCounter++;
+            showToast('تنوع جدید اضافه شد', 'success');
+        }
+
+        // Remove variant
+        function removeVariant(index) {
+            const variantRow = document.querySelector(`[data-variant-index="${index}"]`);
+            if (variantRow) {
+                variantRow.remove();
+                showToast('تنوع حذف شد', 'success');
+                
+                // Check if container is empty
+                const container = document.getElementById('variantsContainer');
+                const emptyState = document.getElementById('emptyState');
+                if (container.children.length === 0) {
+                    emptyState.style.display = 'block';
+                }
+            }
+        }
+
+        // Calculate variant final price
+        function calculateVariantPrice(index) {
+            const priceInput = document.getElementById(`id_variant_${index}_price`);
+            const discountInput = document.getElementById(`id_variant_${index}_discount`);
+            const finalPriceDisplay = document.getElementById(`finalPrice_${index}`);
+
+            if (!priceInput || !finalPriceDisplay) return;
+
+            const price = parseFloat(priceInput.value) || 0;
+            const discount = parseFloat(discountInput?.value) || 0;
+
+            const discountAmount = (price * discount) / 100;
+            const finalPrice = price - discountAmount;
+
+            const formattedPrice = finalPrice.toLocaleString('fa-IR');
+            finalPriceDisplay.textContent = `${formattedPrice} تومان`;
+        }
+
+        // Image preview functionality
+        function setupImagePreview() {
+            const imageInput = document.getElementById('id_image');
+            const imagePreview = document.getElementById('imagePreview');
+            const noImagePlaceholder = document.getElementById('noImagePlaceholder');
+
+            if (imageInput) {
+                imageInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    
+                    if (file) {
+                        // Check file size (5MB max)
+                        if (file.size > 5 * 1024 * 1024) {
+                            showToast('حجم فایل نباید بیشتر از 5 مگابایت باشد', 'error');
+                            imageInput.value = '';
+                            return;
+                        }
+
+                        // Check file type
+                        if (!file.type.startsWith('image/')) {
+                            showToast('لطفا یک فایل تصویری انتخاب کنید', 'error');
+                            imageInput.value = '';
+                            return;
+                        }
+
+                        // Create preview
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            imagePreview.src = event.target.result;
+                            imagePreview.classList.remove('hidden');
+                            noImagePlaceholder.classList.add('hidden');
+                            showToast('تصویر با موفقیت انتخاب شد', 'success');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const addVariantBtn = document.getElementById('addVariantBtn');
+            if (addVariantBtn) {
+                addVariantBtn.addEventListener('click', addVariant);
+            }
+
+            // Setup image preview
+            setupImagePreview();
+
+            // Sidebar navigation
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99c622fa93c3d874',t:'MTc2Mjc4Mzg2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+{% endblock %}

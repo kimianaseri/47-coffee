@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حذف کاربر - سیستم مدیریت</title>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #012e29 0%, #4f847e 100%);
+            color: #333;
+            line-height: 1.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .delete-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .warning-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ef4b26 0%, #d43e1f 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 15px rgba(239, 75, 38, 0.3);
+        }
+
+        .warning-icon svg {
+            width: 45px;
+            height: 45px;
+            fill: white;
+        }
+
+        .page-title {
+            font-size: 28px;
+            color: #012e29;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3cd;
+            border-right: 4px solid #ef4b26;
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .warning-box p {
+            font-size: 15px;
+            color: #856404;
+            margin: 0;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+            letter-spacing: 0.3px;
+            color: #666;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4f847e;
+            box-shadow: 0 0 0 4px rgba(79, 132, 126, 0.1);
+            background: white;
+        }
+
+        .form-input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            color: #999;
+        }
+
+        /* User Info Display */
+        .user-info-box {
+            background: #e8f4f3;
+            border: 2px solid #4f847e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .user-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .user-info-label {
+            font-size: 14px;
+            color: #012e29;
+            font-weight: 600;
+        }
+
+        .user-info-value {
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Confirmation Checkbox */
+        .confirmation-box {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 30px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #ef4b26;
+        }
+
+        .checkbox-label {
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* Button Container */
+        .button-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ef4b26 0%, #d43e1f 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 75, 38, 0.3);
+        }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #d43e1f 0%, #b8341a 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(239, 75, 38, 0.4);
+        }
+
+        .btn-delete:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-cancel:hover {
+            background: #f9f9f9;
+            border-color: #ccc;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 576px) {
+            .delete-container {
+                padding: 30px 20px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .button-container {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="delete-container"><!-- Header Section -->
+   <div class="header-section">
+    <div class="warning-icon">
+     <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+     </svg>
+    </div>
+    <h1 class="page-title">حذف کاربر</h1>
+    <p class="page-subtitle">آیا از حذف این کاربر اطمینان دارید؟</p>
+   </div><!-- Warning Message -->
+   <div class="warning-box">
+    <p>⚠️ توجه: این عملیات غیرقابل بازگشت است و تمام اطلاعات کاربر به طور دائم حذف خواهد شد.</p>
+   </div><!-- User Information -->
+   <div class="user-info-box">
+    <div class="user-info-row">
+    <span class="user-info-label">نام کاربر:</span>
+    <span class="user-info-value">
+        {{ object.user_profile.get_fullname }}
+    </span>
+    </div>
+
+    <div class="user-info-row"><span class="user-info-label">شماره تلفن:</span> <span class="user-info-value">{{object.phone_number}}</span>
+    </div>
+    <div class="user-info-row"><span class="user-info-label">شناسه کاربر:</span> <span class="user-info-value">{{object.id}}</span>
+    </div>
+   </div>
+   <!-- Delete Form -->
+   <form method="post" action=".">
+   {% csrf_token %}
+   <!-- Confirmation Checkbox -->
+    <div class="confirmation-box"><label class="checkbox-wrapper"> 
+    <input type="checkbox" id="confirm-delete" required> <span class="checkbox-label">تایید می‌کنم که از حذف این کاربر اطمینان دارم</span> </label>
+    </div>
+    <!-- Action Buttons -->
+    <div class="button-container"><a href="{% url 'dashboard:admin:user-list' %}" class="btn btn-cancel">انصراف</a> 
+    <button type="submit" class="btn btn-delete" id="delete-btn" disabled>حذف قطعی کاربر</button>
+    </div>
+   </form>
+  </div>
+  <script>
+        // Enable delete button only when checkbox is checked
+        const checkbox = document.getElementById('confirm-delete');
+        const deleteBtn = document.getElementById('delete-btn');
+        
+        checkbox.addEventListener('change', function() {
+            deleteBtn.disabled = !this.checked;
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b4fd8fb36979d86',t:'MTc2NjkxMjIxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

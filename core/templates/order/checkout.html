@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+{% block content %}
+
+  {% block title %}<title>خلاصه خرید</title>{% endblock title %}
+  {% block extra_css %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        .hover-orange:hover { background-color: #d63e20; }
+        .hover-light-blue:hover { background-color: #3f6b66; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .address-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .address-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .address-option.selected {
+            border-color: #ef4b26;
+            background-color: #fff5f2;
+        }
+        
+        .product-item {
+            transition: all 0.2s ease;
+        }
+        
+        .product-item:hover {
+            background-color: #f9fafb;
+        }
+        
+        .checkout-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(239, 75, 38, 0.3);
+        }
+        
+        .discount-input:focus {
+            border-color: #ef4b26;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(239, 75, 38, 0.1);
+        }
+        
+        .price-row {
+            border-bottom: 1px dashed #e5e7eb;
+            padding: 12px 0;
+        }
+        
+        .price-row:last-child {
+            border-bottom: none;
+        }
+        
+        .total-price {
+            background: linear-gradient(135deg, #012e29 0%, #1a4d45 100%);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active .step-circle {
+            background-color: #ef4b26;
+            color: white;
+        }
+        
+        .step.completed .step-circle {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .step-line {
+            position: absolute;
+            top: 20px;
+            right: 50%;
+            width: 100%;
+            height: 2px;
+            background-color: #e5e7eb;
+            z-index: -1;
+        }
+        
+        .step:first-child .step-line {
+            display: none;
+        }
+        
+        .step.completed .step-line {
+            background-color: #10b981;
+        }
+
+        .formatted-price {
+            font-weight: bold;
+        }
+    </style>
+    {% endblock extra_css %}
+  <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addressOptions = document.querySelectorAll('.address-option');
+            const radioInputs = document.querySelectorAll('input[name="address"]');
+
+            // Handle radio button changes
+            radioInputs.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    // Remove selected class from all options
+                    addressOptions.forEach(option => {
+                        option.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to the parent of the checked radio
+                    if (this.checked) {
+                        this.closest('.address-option').classList.add('selected');
+                    }
+                });
+            });
+
+            // Handle clicking anywhere on the address card
+            addressOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    // Find the radio button within this option
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio && e.target !== radio) {
+                        radio.checked = true;
+                        radio.dispatchEvent(new Event('change'));
+                    }
+                });
+            });
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ 
+ <body class="bg-gray-50 min-h-full"><!-- Progress Steps -->
+  <div class="bg-white border-b">
+   <div class="container mx-auto px-4 py-6">
+    <div class="step-indicator max-w-3xl mx-auto">
+     <div class="step completed">
+      <div class="step-line"></div>
+      <div class="step-circle">
+       <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+       </svg>
+      </div><span class="text-xs text-gray-600">سبد خرید</span>
+     </div>
+     <div class="step active">
+      <div class="step-line"></div>
+      <div class="step-circle">
+       2
+      </div><span class="text-xs font-semibold text-orange">خلاصه خرید</span>
+     </div>
+     <div class="step">
+      <div class="step-line"></div>
+      <div class="step-circle">
+       3
+      </div><span class="text-xs text-gray-600">پرداخت</span>
+     </div>
+    </div>
+   </div>
+  </div><!-- Main Content -->
+  <main class="container mx-auto px-4 py-8">
+   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"><!-- Right Column - Address & Discount -->
+    <div class="lg:col-span-2 space-y-6"><!-- Address Selection Section -->
+     <form id="addressForm" method="POST" action=".">
+     {% csrf_token %}
+      <div class="bg-white rounded-xl shadow-md overflow-hidden">
+       <div class="custom-light-blue p-5">
+        <div class="flex items-center">
+         <svg class="w-6 h-6 text-white ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+         </svg>
+         <h2 class="text-xl font-bold text-white">انتخاب آدرس تحویل</h2>
+        </div>
+       </div>
+       <div class="p-6 space-y-4"><!-- Address Option 1 - Selected -->
+       {% for address in addresses %}
+        <div class="address-option selected border-2 rounded-lg p-4">
+         <div class="flex items-start"><input type="radio" name="address_id" value="{{address.id}}" checked required class="mt-1 w-5 h-5 text-orange focus:ring-orange"> <label for="address"  class="mr-3 flex-1 cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-gray-800 text-lg">آدرس شماره {{address.id}}</h3>
+           </div>
+           <div class="space-y-2 text-sm">
+            <p class="text-gray-600"><span class="font-semibold text-gray-700">استان - شهر : </span>{{address.state}} - {{address.city}}</p>
+            <p class="text-gray-600"><span class="font-semibold text-gray-700">آدرس: </span>{{address.address}}</p>
+            <p class="text-gray-600"><span class="font-semibold text-gray-700">کد پستی: </span> <span class="font-mono">{{address.zip_code}}</span></p>
+           </div></label>
+         </div>
+        </div>
+        {% endfor %}
+        <!-- Add New Address Button --> 
+        <a href="{% url 'dashboard:customer:address-create' %}" class="block mt-6">
+            <button type="button" class="w-full border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-600 hover:border-orange hover:text-orange transition-all flex items-center justify-center">
+            <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"></path>
+             </svg>
+             افزودن آدرس جدید
+             </button>
+        </a>
+
+       </div>
+      </div>
+     </form>
+     <!-- Products Section -->
+     <div class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="custom-light-blue p-5">
+       <div class="flex items-center justify-between">
+        <div class="flex items-center">
+         <svg class="w-6 h-6 text-white ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"></path>
+         </svg>
+         <h2 class="text-xl font-bold text-white">محصولات سبد خرید</h2>
+        </div><span class="bg-white bg-opacity-30 px-3 py-1 rounded-full text-sm font-bold text-white">{{ cart_items|length }} محصول</span>
+       </div>
+      </div>
+      <div class="divide-y divide-gray-200">
+      <!-- Product 1 -->
+      {% for item in cart_items %}
+       <div class="product-item p-5">
+        <div class="flex items-start gap-4">
+         <!-- تصویر محصول -->
+        <div class="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {% if item.variant.product.image %}
+                <img src="{{ item.variant.product.image.url }}"
+                     alt="{{ item.variant.product.title }}"
+                     class="w-full h-full object-cover">
+            {% else %}
+                <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                          d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+                          clip-rule="evenodd"></path>
+                </svg>
+            {% endif %}
+        </div>
+         <div class="flex-1">
+          <h3 class="font-bold text-gray-800 text-lg mb-1">{{ item.variant.product.title }}</h3>
+          <div class="flex items-center justify-between">
+           <div class="flex items-center gap-2">
+                <span class="text-sm text-gray-600">تعداد:</span>
+                <span class="px-3 py-1 text-sm font-bold rounded-full bg-gray-100 text-gray-800">
+                    {{ item.quantity }}
+                </span>
+            </div>
+
+           <div class="text-left">
+            <p class="text-xl font-bold text-gray-800 formatted-price">{{ item.variant.get_price }}</p>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+       {% endfor %}
+      </div>
+     </div>
+    </div>
+    
+    <!-- Left Column - Summary -->
+    <div class="lg:col-span-1">
+     <div class="sticky top-4 space-y-6">
+     <!-- Discount Code Section -->
+      <div class="bg-white rounded-xl shadow-md overflow-hidden">
+       <div class="p-5 border-b border-gray-200">
+        <div class="flex items-center">
+         <svg class="w-5 h-5 text-orange ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+         </svg>
+         <h3 class="font-bold text-gray-800">کد تخفیف</h3>
+        </div>
+       </div>
+       <div class="p-5">
+        <div class="flex gap-2">
+        <input type="text" placeholder="کد تخفیف را وارد کنید" class="discount-input flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg text-sm transition-all" name="coupon" form="addressForm" id="coupon-input">
+         <button class="custom-orange hover-orange text-white px-6 py-3 rounded-lg font-bold transition-all whitespace-nowrap" type="button" onclick="validateCoupon()"> اعمال </button>
+        </div>
+        
+       </div>
+      </div><!-- Price Summary Section -->
+      <div class="bg-white rounded-xl shadow-md overflow-hidden">
+       <div class="p-5 border-b border-gray-200">
+        <h3 class="font-bold text-gray-800 text-lg">خلاصه سفارش</h3>
+       </div>
+       <div class="p-5">
+        <div class="space-y-1">
+         <div class="price-row flex items-center justify-between text-green-600"><span>تخفیف محصولات</span> <span class="font-semibold">۰ تومان</span>
+         </div>
+         <div class="price-row flex items-center justify-between">
+        </div>
+        <!-- Total Price -->
+        <div class="total-price mt-4 p-4 rounded-lg">
+         <div class="flex items-center justify-between"><span class="text-white text-lg" >مبلغ قابل پرداخت</span>
+          <div class="text-left formatted-price" id="total_price">
+           <p class="text-2xl font-bold text-white">{{total_price}}</p>
+          </div>
+         </div>
+        </div>
+        <!-- Savings Info -->
+        <div class="mt-4 bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start">
+        <svg class="w-5 h-5 text-orange ml-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+        </svg>
+
+        <p class="text-xs text-gray-700">
+            هزینه ارسال درب منزل دریافت میگردد
+        </p>
+        </div>
+
+      <!-- Checkout Button --> 
+      <button type="submit" form="addressForm" class="checkout-btn w-full custom-orange hover-orange text-white py-4 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center"> <span>ادامه و پرداخت</span>
+       <svg class="w-6 h-6 mr-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+       </svg></button> 
+       <!-- Security Info -->
+      <div class="bg-gray-50 rounded-lg p-4">
+       <div class="flex items-start gap-3">
+        <svg class="w-6 h-6 text-green-600 flex-shrink-0" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg>
+        <div class="flex-1">
+         <h4 class="font-bold text-gray-800 text-sm mb-1">خرید امن و مطمئن</h4>
+         <p class="text-xs text-gray-600 leading-relaxed">تمامی پرداخت‌ها از طریق درگاه امن بانکی و با رعایت استانداردهای امنیتی انجام می‌شود.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </main>
+
+  <script>
+        function formatPriceInToman(element) {
+            let rawPrice = parseFloat(element.innerText);
+            let formatter = new Intl.NumberFormat('fa-IR');
+            let formattedPrice = formatter.format(rawPrice);
+            element.innerText = `${formattedPrice} تومان`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let priceElements = document.querySelectorAll('.formatted-price');
+            priceElements.forEach(element => formatPriceInToman(element));
+        });
+
+        function applyDiscount(total_price){
+        $("#total-price").html(total_price)
+        
+
+        formatPriceInToman(document.getElementById("total-price"))
+        
+        }
+
+        function validateCoupon(){
+            $.ajax({
+                url: "{%  url 'order:validate-coupon' %}",
+                method: 'POST',
+                data: {
+                    code: $('#coupon-input').val(),
+                    csrfmiddlewaretoken: '{{ csrf_token }}'
+        
+                },
+                success: function (response) {
+                    console.log("success",response);
+                    Toastify({
+                        text:response.message,
+                        className: `info`,
+                        style: {
+                        background: "blue",
+                        }
+                    }).showToast();
+                    applyDiscount(response.total_price)
+                    // do something with the response data
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.log(errorThrown);
+                    Toastify({
+                        text:jqXHR.responseJSON.message,
+                        className: `error`,
+                        style: {
+                        background: "red",
+                        }
+                    }).showToast();
+                    
+                    // handle the error case
+                }
+            });
+        }
+
+    </script>
+
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a7489a6419abd24',t:'MTc2NDYxMjU4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+{% endblock %}

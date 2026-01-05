@@ -1,0 +1,445 @@
+{% extends 'base.html' %}
+{% block content %}
+
+
+    {% block title %}<title>ویرایش رمز عبور</title>{% endblock title %}
+    {% block extra_css %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        .hover-orange:hover { background-color: #d63e20; }
+        .hover-light-blue:hover { background-color: #3f6b66; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(239, 75, 38, 0.1);
+            border-right: 4px solid #ef4b26;
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(239, 75, 38, 0.15);
+            border-right: 4px solid #ef4b26;
+        }
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(239, 75, 38, 0.1);
+            border-right: 4px solid #ef4b26;
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(239, 75, 38, 0.15);
+            border-right: 4px solid #ef4b26;
+        }
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;          /* روی همه چیز قرار بگیره */
+                top: 0;
+                right: 0;
+                height: 100%;
+                z-index: 50;              /* بالای هدر و محتوا */
+                transform: translateX(100%); /* اول پنهان باشه */
+                transition: transform 0.3s ease;
+            }
+
+            #sidebar.open {
+                transform: translateX(0); /* وقتی باز شد، ظاهر میشه */
+            }
+
+            #backdrop {
+                display: none;             /* اول مخفی */
+            }
+
+            #backdrop.show {
+                display: block;            /* وقتی سایدبار باز شد، بک‌دراپ */
+            }
+        }
+    </style>
+    {% endblock extra_css %}
+ <div
+        id="backdrop"
+        onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 md:hidden">
+ </div>
+<body class="bg-gray-50 h-full">
+    <div class="flex h-full min-h-full relative">
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-40 w-64 custom-dark-green text-white shadow-lg
+                    transform translate-x-full transition-transform duration-300
+                    md:static md:translate-x-0">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-xl font-bold text-center">پنل مدیریت</h1>
+                <p class="text-sm text-gray-300 text-center mt-2">سیستم مدیریت محتوا</p>
+            </div>
+            
+            <nav class="mt-6">
+                <ul class="space-y-2 px-4">
+                    <li>
+                        <a href="{% url 'dashboard:admin:home' %}" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            داشبورد
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:user-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            کاربران
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:product-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+                            </svg>
+                            محصولات
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            سفارشات
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:review-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                                <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+                            </svg>
+                            نظرات و کامنت ها
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg> امنیت 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+                            </svg> ویرایش پروفایل 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:coupon-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                            </svg>
+                            کد تخفیف
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+   <main class="flex-1 overflow-auto">
+   <button
+            onclick="toggleSidebar()"
+            class="md:hidden mb-4 p-2 rounded-lg bg-white shadow text-gray-700">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+   <!-- Header -->
+    <header class="bg-white shadow-sm border-b px-6 py-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <h2 class="text-2xl font-bold text-dark-green">تنظیمات امنیت</h2>
+       <p class="text-gray-600 mt-1">مدیریت رمز عبور و تنظیمات امنیتی</p>
+      </div>
+      <div class="flex items-center space-x-4 space-x-reverse"><button class="relative p-2 text-gray-600 hover:text-orange transition-colors">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"></path>
+        </svg><span class="absolute top-0 right-0 w-2 h-2 custom-orange rounded-full"></span> </button> <button class="custom-orange hover-orange text-white px-4 py-2 rounded-lg font-medium transition-colors"> خروج </button>
+      </div>
+     </div>
+    </header>
+    <!-- Security Content -->
+    <div class="p-6">
+     </div><!-- Password Reset Section -->
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+     <!-- Password Reset Form -->
+      <div class="bg-white rounded-xl shadow-sm p-6">
+       <div class="flex items-center mb-6">
+        <div class="w-10 h-10 custom-orange rounded-lg flex items-center justify-center">
+         <svg class="w-5 h-5 text-white" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+         </svg>
+        </div>
+        <div class="mr-4">
+         <h3 class="text-xl font-semibold text-dark-green">تغییر رمز عبور</h3>
+         <p class="text-gray-600 text-sm">برای امنیت بیشتر رمز عبور خود را تغییر دهید</p>
+        </div>
+       </div>
+       <form action="."  method="post" >
+       {% csrf_token %}
+        <!-- Current Password -->
+        <div><label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-2"> رمز عبور فعلی </label>
+         <div class="relative"><input type="password" id="currentPassword" name="old_password" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="رمز عبور فعلی خود را وارد کنید" required> <button type="button" class="absolute inset-y-0 left-0 pl-3 flex items-center" onclick="togglePassword('currentPassword')">
+           <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewbox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path> <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path>
+           </svg></button>
+         </div>
+        </div>
+        <!-- New Password -->
+        <div><label for="newPassword" class="block text-sm font-medium text-gray-700 mb-2"> رمز عبور جدید </label>
+         <div class="relative"><input type="password" id="newPassword" name="new_password1" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="رمز عبور جدید خود را وارد کنید" minlength="8" required> <button type="button" class="absolute inset-y-0 left-0 pl-3 flex items-center" onclick="togglePassword('newPassword')">
+           <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewbox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path> <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path>
+           </svg></button>
+         </div>
+         <div id="passwordStrength" class="mt-2 hidden">
+          <div class="flex items-center space-x-2 space-x-reverse">
+           <div class="flex-1 bg-gray-200 rounded-full h-2">
+            <div id="strengthBar" class="h-2 rounded-full transition-all duration-300"></div>
+           </div><span id="strengthText" class="text-xs font-medium"></span>
+          </div>
+         </div>
+        </div>
+        <!-- Confirm Password -->
+        <div><label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2"> تکرار رمز عبور جدید </label>
+         <div class="relative"><input type="password" id="confirmPassword" name="new_password2" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none" placeholder="رمز عبور جدید را مجدداً وارد کنید" required> <button type="button" class="absolute inset-y-0 left-0 pl-3 flex items-center" onclick="togglePassword('confirmPassword')">
+           <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewbox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path> <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path>
+           </svg></button>
+         </div>
+         <div id="passwordMatch" class="mt-1 text-xs hidden"></div>
+        </div>
+        <!-- Submit Button --> <button type="submit" id="submitBtn" class="w-full custom-orange hover-orange text-white py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"> <span id="submitText">تغییر رمز عبور</span>
+         <svg id="loadingSpinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+         </svg></button>
+       </form>
+      </div>
+      <!-- Security Tips -->
+      <div class="bg-white rounded-xl shadow-sm p-6">
+       <h3 class="text-xl font-semibold text-dark-green mb-6">نکات امنیتی</h3>
+       <div class="space-y-4">
+        <div class="flex items-start">
+         <div class="w-6 h-6 custom-light-blue rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+          </svg>
+         </div>
+         <div class="mr-3">
+          <h4 class="font-medium text-gray-900">رمز عبور قوی</h4>
+          <p class="text-sm text-gray-600 mt-1">حداقل ۸ کاراکتر شامل حروف بزرگ، کوچک، عدد و نماد</p>
+         </div>
+        </div>
+        <div class="flex items-start">
+         <div class="w-6 h-6 custom-light-blue rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+          </svg>
+         </div>
+         <div class="mr-3">
+          <h4 class="font-medium text-gray-900">تغییر منظم</h4>
+          <p class="text-sm text-gray-600 mt-1">رمز عبور خود را هر ۳ ماه یکبار تغییر دهید</p>
+         </div>
+        </div>
+        <div class="flex items-start">
+         <div class="w-6 h-6 custom-light-blue rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+          </svg>
+         </div>
+         <div class="mr-3">
+          <h4 class="font-medium text-gray-900">عدم اشتراک‌گذاری</h4>
+          <p class="text-sm text-gray-600 mt-1">هرگز رمز عبور خود را با دیگران به اشتراک نگذارید</p>
+         </div>
+        </div>
+        <div class="flex items-start">
+         <div class="w-6 h-6 custom-light-blue rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+          </svg>
+         </div>
+         <div class="mr-3">
+          <h4 class="font-medium text-gray-900">شماره موبایل معتبر</h4>
+          <p class="text-sm text-gray-600 mt-1">شماره موبایل خود را به‌روز نگه دارید تا بتوانید رمز عبور را بازیابی کنید</p>
+         </div>
+        </div>
+       </div><!-- Recent Activity -->
+       <div class="mt-8 pt-6 border-t border-gray-200">
+        <h4 class="font-semibold text-gray-900 mb-4">فعالیت‌های اخیر</h4>
+        <div class="space-y-3">
+         <div class="flex items-center justify-between text-sm"><span class="text-gray-600">آخرین ورود</span> <span class="text-gray-900">امروز، ۱۴:۳۰</span>
+         </div>
+         <div class="flex items-center justify-between text-sm"><span class="text-gray-600">تغییر رمز عبور</span> <span class="text-gray-900">۱۵ روز پیش</span>
+         </div>
+         <div class="flex items-center justify-between text-sm"><span class="text-gray-600">ورود از دستگاه جدید</span> <span class="text-gray-900">۱ ماه پیش</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div><!-- Success/Error Messages -->
+  <div id="messageContainer" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50"></div>
+  <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+    </script>
+  <script>
+       
+
+        // Password strength checker
+        document.getElementById('id_new_password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthContainer = document.getElementById('passwordStrength');
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (password.length > 0) {
+                strengthContainer.classList.remove('hidden');
+                
+                let strength = 0;
+                let feedback = '';
+                
+                // Length check
+                if (password.length >= 8) strength += 25;
+                
+                // Uppercase check
+                if (/[A-Z]/.test(password)) strength += 25;
+                
+                // Lowercase check
+                if (/[a-z]/.test(password)) strength += 25;
+                
+                // Number and symbol check
+                if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) strength += 25;
+                
+                // Update visual feedback
+                if (strength < 50) {
+                    strengthBar.className = 'h-2 rounded-full transition-all duration-300 bg-red-500';
+                    strengthBar.style.width = strength + '%';
+                    feedback = 'ضعیف';
+                    strengthText.className = 'text-xs font-medium text-red-600';
+                } else if (strength < 75) {
+                    strengthBar.className = 'h-2 rounded-full transition-all duration-300 bg-yellow-500';
+                    strengthBar.style.width = strength + '%';
+                    feedback = 'متوسط';
+                    strengthText.className = 'text-xs font-medium text-yellow-600';
+                } else {
+                    strengthBar.className = 'h-2 rounded-full transition-all duration-300 bg-green-500';
+                    strengthBar.style.width = strength + '%';
+                    feedback = 'قوی';
+                    strengthText.className = 'text-xs font-medium text-green-600';
+                }
+                
+                strengthText.textContent = feedback;
+            } else {
+                strengthContainer.classList.add('hidden');
+            }
+            
+            // Check password match
+            checkPasswordMatch();
+        });
+
+        // Password confirmation checker
+        document.getElementById('id_confirm_password').addEventListener('input', checkPasswordMatch);
+
+        function checkPasswordMatch() {
+            const newPassword = document.getElementById('id_new_password').value;
+            const confirmPassword = document.getElementById('id_confirm_password').value;
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            if (confirmPassword.length > 0) {
+                matchDiv.classList.remove('hidden');
+                if (newPassword === confirmPassword) {
+                    matchDiv.textContent = '✓ رمزهای عبور مطابقت دارند';
+                    matchDiv.className = 'mt-1 text-xs text-green-600';
+                } else {
+                    matchDiv.textContent = '✗ رمزهای عبور مطابقت ندارند';
+                    matchDiv.className = 'mt-1 text-xs text-red-600';
+                }
+            } else {
+                matchDiv.classList.add('hidden');
+            }
+        }
+
+        // Toggle password visibility
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
+            field.setAttribute('type', type);
+        }
+
+       
+        // Show message function
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const messageDiv = document.createElement('div');
+            
+            messageDiv.className = `${type === 'success' ? 'success-message' : 'error-message'} px-6 py-3 rounded-lg shadow-lg transition-all duration-300 mb-2`;
+            messageDiv.textContent = message;
+            
+            container.appendChild(messageDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                messageDiv.style.opacity = '0';
+                setTimeout(() => {
+                    if (container.contains(messageDiv)) {
+                        container.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        // Sidebar navigation
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all items
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                const linkText = this.textContent.trim();
+                showMessage(`انتقال به ${linkText}...`, 'success');
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9963c0cec42d7a09',t:'MTc2MTc1MjIzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+{% endblock %}

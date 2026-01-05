@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>47 Coffee | طعم علم</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-green: #012e29;
+            --orange: #ef4b26;
+            --light-green: #4f847e;
+            --bg: #f4f7f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Vazirmatn", sans-serif;
+            background: var(--bg);
+            color: var(--dark-green);
+        }
+
+        /* ================= HERO ================= */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            min-height: 100vh;
+            background: var(--light-green);
+            overflow: hidden;
+        }
+
+        /* 🔥 تصویر شما دقیقاً اینجاست */
+        .hero-image {
+            background: url("/static/images/hero-47coffee.jpg") center / cover no-repeat;
+        }
+
+        .hero-content {
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.5rem;
+            animation: fadeUp 1s ease;
+        }
+
+        .hero-content h1 {
+            font-size: 3.2rem;
+            margin: 0;
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            line-height: 2;
+            max-width: 460px;
+        }
+
+        .hero-btn {
+            width: fit-content;
+            padding: 0.9rem 2.5rem;
+            background: var(--orange);
+            color: white;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ================= SECTIONS ================= */
+        .section {
+            padding: 4rem 6%;
+        }
+
+        .section-title {
+            font-size: 1.9rem;
+            margin-bottom: 2rem;
+            border-right: 6px solid var(--orange);
+            padding-right: 1rem;
+        }
+
+        /* ================= SLIDER ================= */
+        .slider {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+        }
+
+        .slider::-webkit-scrollbar {
+            display: none;
+        }
+
+        .product-card {
+            min-width: 250px;
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem;
+            scroll-snap-align: start;
+            box-shadow: 0 10px 30px rgba(0,0,0,.08);
+            transition: .3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .product-image {
+            height: 170px;
+            background: #eee;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            color: var(--orange);
+            font-weight: bold;
+        }
+
+        .old-price {
+            color: #aaa;
+            text-decoration: line-through;
+            margin-left: .5rem;
+        }
+
+        /* ================= FEATURES ================= */
+        .features {
+            background: var(--dark-green);
+            color: white;
+            border-radius: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature {
+            padding: 2rem;
+        }
+
+        .feature h3 {
+            color: var(--orange);
+        }
+
+        /* ================= CATEGORIES ================= */
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .category {
+            padding: .9rem 2rem;
+            background: var(--light-green);
+            color: white;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+
+        /* ================= ANIMATION ================= */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================= MOBILE ================= */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-image {
+                min-height: 320px;
+            }
+
+            .hero-content {
+                padding: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-image"></div>
+
+    <div class="hero-content">
+        <h1>47 Coffee</h1>
+        <p>
+            جایی که علم و قهوه به هم می‌رسند.  
+            قهوه‌های تخصصی با رُست دقیق و طعمی که ماندگار می‌شود.
+        </p>
+        <a class="hero-btn" href="#">مشاهده محصولات</a>
+    </div>
+</section>
+
+<!-- NEW PRODUCTS -->
+<section class="section">
+    <h2 class="section-title">محصولات جدید</h2>
+    <div class="slider">
+        <div class="product-card">
+            <div class="product-image"></div>
+            <strong>قهوه اتیوپی</strong>
+            <div class="price">۴۲۰٬۰۰۰ تومان</div>
+        </div>
+        <div class="product-card">
+            <div class="product-image"></div>
+            <strong>قهوه کلمبیا</strong>
+            <div class="price">۳۸۰٬۰۰۰ تومان</div>
+        </div>
+    </div>
+</section>
+
+<!-- DISCOUNT -->
+<section class="section">
+    <h2 class="section-title">تخفیف‌های ویژه</h2>
+    <div class="slider">
+        <div class="product-card">
+            <div class="product-image"></div>
+            <strong>اسپرسو دارک</strong>
+            <div>
+                <span class="old-price">۴۵۰٬۰۰۰</span>
+                <span class="price">۳۶۰٬۰۰۰ تومان</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section">
+    <div class="features">
+        <div class="feature">
+            <h3>رُست علمی</h3>
+            <p>کنترل دقیق پروفایل رُست برای بهترین نتیجه.</p>
+        </div>
+        <div class="feature">
+            <h3>دانه منتخب</h3>
+            <p>انتخاب مستقیم از بهترین مزارع.</p>
+        </div>
+        <div class="feature">
+            <h3>ارسال سریع</h3>
+            <p>بسته‌بندی تازه، تحویل سریع.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+    <h2 class="section-title">دسته‌بندی‌ها</h2>
+    <div class="categories">
+        <div class="category">اسپرسو</div>
+        <div class="category">قهوه دمی</div>
+        <div class="category">تک‌خاستگاه</div>
+        <div class="category">ترکیبی</div>
+    </div>
+</section>
+
+</body>
+</html>
+
+{% endblock %}

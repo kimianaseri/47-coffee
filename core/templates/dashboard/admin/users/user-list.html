@@ -1,0 +1,661 @@
+{% extends "base.html" %}
+{% block content %}
+
+  {% block title %}<title>لیست کاربران - داشبورد مدیریت</title> {% endblock %}
+  {% block extra_css %}
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        .hover-orange:hover { background-color: #d63e20; }
+        .hover-light-blue:hover { background-color: #3f6b66; }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        .dashboard-wrapper {
+            display: flex;
+            height: 100%;
+            width: 100%;
+            overflow: auto;
+        }
+
+        /* Sidebar Styles */
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(239, 75, 38, 0.1);
+            border-right: 4px solid #ef4b26;
+        }
+        
+        .sidebar {
+            width: 260px;
+            background-color: #012e29;
+            color: white;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px 0;
+            border-bottom: 2px solid #4f847e;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #4f847e;
+            transform: translateX(-5px);
+        }
+
+        .sidebar-menu a.active {
+            background-color: #ef4b26;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #4f847e;
+        }
+
+        .page-title {
+            font-size: 32px;
+            color: #012e29;
+            font-weight: bold;
+        }
+
+        /* Search and Filter Container */
+        .filter-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(1, 46, 41, 0.1);
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #012e29;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            outline: none;
+            border-color: #4f847e;
+            box-shadow: 0 0 0 3px rgba(79, 132, 126, 0.1);
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            background: #4f847e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #3d6a66;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 132, 126, 0.4);
+        }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(1, 46, 41, 0.1);
+            overflow-x: auto;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .user-table thead {
+            background: #012e29;
+            color: white;
+        }
+
+        .user-table th {
+            padding: 15px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .user-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .user-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .user-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-view {
+            background: #012e29;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #024239;
+        }
+
+        .btn-edit {
+            background: #4f847e;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #3d6a66;
+        }
+
+        .btn-delete {
+            background: #ef4b26;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #d43e1f;
+        }
+
+        /* Pagination */
+        .pagination-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(1, 46, 41, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+
+        .pagination-link {
+            display: block;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            color: #012e29;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-link:hover {
+            background: #4f847e;
+            color: white;
+            border-color: #4f847e;
+        }
+
+        .pagination-link.active {
+            background: #ef4b26;
+            color: white;
+            border-color: #ef4b26;
+        }
+
+        .pagination-link.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-link.disabled:hover {
+            background: transparent;
+            color: #012e29;
+            border-color: #e0e0e0;
+        }
+
+        @media (max-width: 1024px) {
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-group:first-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-wrapper {
+                flex-direction: column;
+            }
+
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-group:first-child {
+                grid-column: 1;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            .user-table {
+                font-size: 12px;
+            }
+
+            .user-table th,
+            .user-table td {
+                padding: 10px 8px;
+            }
+        }
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;          /* روی همه چیز قرار بگیره */
+                top: 0;
+                right: 0;
+                height: 100%;
+                z-index: 50;              /* بالای هدر و محتوا */
+                transform: translateX(100%); /* اول پنهان باشه */
+                transition: transform 0.3s ease;
+            }
+
+            #sidebar.open {
+                transform: translateX(0); /* وقتی باز شد، ظاهر میشه */
+            }
+
+            #backdrop {
+                display: none;             /* اول مخفی */
+            }
+
+            #backdrop.show {
+                display: block;            /* وقتی سایدبار باز شد، بک‌دراپ */
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  {% endblock extra_css %}
+   <div
+        id="backdrop"
+        onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 md:hidden">
+   </div>
+ </head>
+ <body class="h-full">
+  <div class="dashboard-wrapper">
+  
+  <!-- Sidebar -->
+   <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-40 w-64 custom-dark-green text-white shadow-lg
+                    transform translate-x-full transition-transform duration-300
+                    md:static md:translate-x-0">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-xl font-bold text-center">پنل مدیریت</h1>
+                <p class="text-sm text-gray-300 text-center mt-2">سیستم مدیریت محتوا</p>
+            </div>
+            
+            <nav class="mt-6">
+                <ul class="space-y-2 px-4">
+                    <li>
+                        <a href="{% url 'dashboard:admin:home' %}" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            داشبورد
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:user-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            کاربران
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:product-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+                            </svg>
+                            محصولات
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            سفارشات
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:review-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                                <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+                            </svg>
+                            نظرات و کامنت ها
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg> امنیت 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+                            </svg> ویرایش پروفایل 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:coupon-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                            </svg>
+                            کد تخفیف
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+
+        </aside>
+   
+   <!-- Main Content -->
+   <main class="main-content">
+   <button
+        onclick="toggleSidebar()"
+        class="md:hidden mb-4 p-2 rounded-lg bg-white shadow text-gray-700">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+    </button>
+    <header class="page-header">
+     <h2 class="page-title" id="page-title">لیست کاربران</h2>
+    </header><!-- Search and Filter -->
+    <div class="filter-container">
+     <form class="filter-form" action=".">
+      <div class="filter-group"><label for="search" class="filter-label">جست و جو</label> 
+      <input type="text" name="q" id="search-query-filter" class="filter-input" placeholder="جستجو بر اساس شماره تلفن...">
+      </div>
+      <div class="filter-group">
+      <select id="order-by-filter" class="filter-select"> 
+      <option value="" selected>مرتب سازی</option>
+      <option value="-created_date">جدیدترین</option>
+      <option value="created_date">قدیمی ترین</option>
+      </select>
+      </div>
+      <div class="filter-group">
+      <label for="per-page" class="filter-label">تعداد در صفحه</label> 
+      <select id="page-size-filter" class="filter-select"> 
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="30">30</option>
+      <option value="50">50</option>
+      </select>
+      </div><button type="submit" class="filter-btn">اعمال فیلتر</button>
+     </form>
+    </div><!-- Users Table -->
+    <div class="table-container">
+     <table class="user-table">
+      <thead>
+       <tr>
+        <th scope="col">#</th>
+        <th scope="col">شماره تلفن</th>
+        <th scope="col">تاریخ ثبت</th>
+        <th scope="col">وضعیت</th>
+        <th scope="col">عملیات</th>
+       </tr>
+      </thead>
+      <tbody>
+      {% for object in object_list %}
+       <tr>
+        <td>{{forloop.counter}}</td>
+        <td>{{object.phone_number}}</td>
+        <td>{{object.created_date|date:"Y-m-d h:i"}}</td>
+        <td>
+        {% if object.is_active %}
+        <span class="status-badge status-active">فعال</span></td>
+        {% else %}
+        <span class="status-badge status-inactive">غیر فعال</span></td>
+        {% endif %}
+        <td>
+         <div class="action-buttons">
+         <a href="{% url 'dashboard:admin:user-edit' pk=object.pk %}" class="action-btn btn-edit">ویرایش</a> 
+         <a href="{% url 'dashboard:admin:user-delete' pk=object.pk %}" class="action-btn btn-delete">حذف</a>
+         </div></td>
+       </tr>
+        {% endfor %}
+      </tbody>
+     </table>
+    </div><!-- Pagination -->
+    <div class="pagination-container">
+     <ul class="pagination">
+      <li><a href="#" class="pagination-link disabled">قبلی</a></li>
+      <li><a href="#" class="pagination-link active">۱</a></li>
+      <li><a href="#" class="pagination-link">۲</a></li>
+      <li><a href="#" class="pagination-link">۳</a></li>
+      <li><a href="#" class="pagination-link">۴</a></li>
+      <li><a href="#" class="pagination-link">۵</a></li>
+      <li><a href="#" class="pagination-link">بعدی</a></li>
+     </ul>
+    </div>
+   </main>
+  </div>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+    </script>
+  <script>
+    $(document).ready(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            $("#page-size-filter").val(current_url_params.get("page_size") || "10")
+            $("#order-by-filter").val(current_url_params.get("order_by") || "")
+            $("#search-query-filter").val(current_url_params.get("q") || "")
+            $("#status-type-filter").val(current_url_params.get("status") || "")
+
+        });
+        $('#page-size-filter').change(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            var selectedOption = $(this).val();
+            current_url_params.set("page_size", selectedOption)
+            let new_url = window.location.pathname + "?" + current_url_params.toString()
+            window.location.href = new_url
+        });
+        $('#order-by-filter').change(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            var selectedOption = $(this).val();
+            current_url_params.set("order_by", selectedOption)
+            let new_url = window.location.pathname + "?" + current_url_params.toString()
+            window.location.href = new_url
+        });
+
+        const defaultConfig = {
+            page_title: "لیست کاربران",
+            sidebar_title: "داشبورد مدیریت"
+        };
+
+        async function onConfigChange(config) {
+            const pageTitle = config.page_title || defaultConfig.page_title;
+            const sidebarTitle = config.sidebar_title || defaultConfig.sidebar_title;
+            
+            document.getElementById('page-title').textContent = pageTitle;
+            document.getElementById('sidebar-title').textContent = sidebarTitle;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["page_title", config.page_title || defaultConfig.page_title],
+                ["sidebar_title", config.sidebar_title || defaultConfig.sidebar_title]
+            ]);
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b49c60d5270e191',t:'MTc2Njg0ODUyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+{% endblock content %}

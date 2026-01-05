@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+{% block content %}
+
+  {% block title %}<title>آدرس‌های من</title>{% endblock title %}
+  {% block extra_css %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        .hover-orange:hover { background-color: #d63e20; }
+        .hover-light-blue:hover { background-color: #3f6b66; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(239, 75, 38, 0.1);
+            border-right: 4px solid #ef4b26;
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(239, 75, 38, 0.15);
+            border-right: 4px solid #ef4b26;
+        }
+        
+        .address-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .address-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: #ef4b26;
+        }
+        
+        .default-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: pulse-subtle 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+        
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .empty-state {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;          /* روی همه چیز قرار بگیره */
+                top: 0;
+                right: 0;
+                height: 100%;
+                z-index: 50;              /* بالای هدر و محتوا */
+                transform: translateX(100%); /* اول پنهان باشه */
+                transition: transform 0.3s ease;
+            }
+
+            #sidebar.open {
+                transform: translateX(0); /* وقتی باز شد، ظاهر میشه */
+            }
+
+            #backdrop {
+                display: none;             /* اول مخفی */
+            }
+
+            #backdrop.show {
+                display: block;            /* وقتی سایدبار باز شد، بک‌دراپ */
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  {% endblock extra_css %}
+   <div
+        id="backdrop"
+        onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 md:hidden">
+    </div>
+ <body class="bg-gray-50 h-full">
+  <div class="flex h-full min-h-full relative">
+  <!-- Sidebar -->
+   <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-40 w-64 custom-dark-green text-white shadow-lg
+                    transform translate-x-full transition-transform duration-300
+                    md:static md:translate-x-0">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-xl font-bold text-center">پنل کاربری</h1>
+                <p class="text-sm text-gray-300 text-center mt-2">خوش آمدید</p>
+            </div>
+            
+            <nav class="mt-6">
+                <ul class="space-y-2 px-4">
+                    <li>
+                        <a href="#" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            داشبورد
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            سفارشات من
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'dashboard:customer:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg> امنیت 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                            </svg>
+                             ویرایش پروفایل
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:address-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            آدرس‌ها
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:contact' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                            </svg>
+                            پشتیبانی
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+   
+   <!-- Main Content -->
+   <main class="flex-1 overflow-auto">
+   <button
+            onclick="toggleSidebar()"
+            class="md:hidden mb-4 p-2 rounded-lg bg-white shadow text-gray-700">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+   <!-- Header -->
+    <header class="bg-white shadow-sm border-b px-6 py-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <h2 class="text-2xl font-bold text-dark-green">آدرس‌های من</h2>
+       <p class="text-gray-600 mt-1">مدیریت آدرس‌های تحویل سفارشات</p>
+      </div>
+
+     </div>
+    </header><!-- Content Area -->
+    <div class="p-6">
+     <div class="max-w-7xl mx-auto"><!-- Stats & Add Button Row - COMMENT THIS SECTION TO SHOW EMPTY STATE -->
+      <div class="flex items-center justify-between mb-6">
+       <div class="flex items-center gap-4">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 px-6 py-4">
+         <div class="flex items-center">
+          <svg class="w-8 h-8 text-orange ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+          </svg>
+          <div>
+           <p class="text-2xl font-bold text-gray-800">3</p>
+           <p class="text-sm text-gray-500">آدرس ثبت شده</p>
+          </div>
+         </div>
+        </div>
+       </div><a href="{% url 'dashboard:customer:address-create' %}" class="custom-orange hover-orange text-white px-6 py-4 rounded-lg font-bold transition-all flex items-center shadow-lg action-btn">
+        <svg class="w-6 h-6 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"></path>
+        </svg> افزودن آدرس جدید </a>
+      </div><!-- Info Banner -->
+      <div class="bg-blue-50 border-r-4 border-blue-500 rounded-lg p-4 mb-6">
+       <div class="flex items-center">
+        <svg class="w-5 h-5 text-blue-600 ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+        </svg>
+        <p class="text-sm text-blue-800">می‌توانید آدرس‌های مختلف خود را ذخیره کرده و در هنگام ثبت سفارش، آدرس مورد نظر را انتخاب کنید.</p>
+       </div>
+      </div><!-- Address Cards Grid -->
+      {% if object_list %}
+<!-- Address Cards Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+    {% for object in object_list %}
+    <div class="address-card bg-white rounded-xl shadow-md overflow-hidden">
+        <!-- Card Header -->
+        <div class="bg-gradient-to-r from-orange to-red-600 p-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <svg class="w-6 h-6 text-white ml-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+                    </svg>
+                    <h3 class="text-lg font-bold text-black">ادرس شماره {{object.id}}</h3>
+                </div>
+            </div>
+        </div>
+        <!-- Card Body -->
+        <div class="p-5">
+            <div class="space-y-3 mb-5">
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-gray-400 ml-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">استان و شهر</p>
+                        <p class="text-sm font-semibold text-gray-800">{{ object.state }} {{ object.city }}</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-gray-400 ml-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">کد پستی</p>
+                        <p class="text-sm font-mono font-semibold text-gray-800">{{ object.zip_code }}</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-gray-400 ml-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3.28a1 1 0 01-.705-.293l-2.828-2.828a1 1 0 00-1.414 0l-2.828 2.828A1 1 0 014 18a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">آدرس کامل</p>
+                        <p class="text-sm text-gray-700 leading-relaxed">{{ object.address }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 pt-4 flex items-center justify-between gap-2">
+                <a href="{% url 'dashboard:customer:address-edit' pk=object.pk %}" class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-600 px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center justify-center">
+                    ویرایش
+                </a>
+                <a href="{% url 'dashboard:customer:address-delete' pk=object.pk %}" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center justify-center">
+                    حذف
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="empty-state flex items-center justify-center py-20">
+    <div class="text-center max-w-md">
+        <div class="mb-6">
+            <svg class="w-32 h-32 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-3">هنوز آدرسی ثبت نشده است</h3>
+        <p class="text-gray-600 mb-8 leading-relaxed">
+            برای ثبت سفارش و دریافت محصولات، لطفاً اولین آدرس خود را اضافه کنید.
+        </p>
+        <a href="{% url 'dashboard:customer:address-create' %}" class="inline-flex items-center custom-orange hover-orange text-white px-8 py-4 rounded-lg font-bold transition-all shadow-lg action-btn">
+            افزودن اولین آدرس
+        </a>
+    </div>
+</div>
+{% endif %}
+
+       
+       <!-- Help Section -->
+      <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+       <h4 class="font-bold text-gray-800 mb-4 flex items-center text-lg">
+        <svg class="w-6 h-6 text-orange ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+        </svg> راهنمای مدیریت آدرس‌ها</h4>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+        <div class="flex items-start"><span class="text-orange font-bold ml-2">•</span> <span>می‌توانید تا 10 آدرس مختلف ثبت کنید</span>
+        </div>
+        <div class="flex items-start"><span class="text-orange font-bold ml-2">•</span> <span>در هنگام ثبت سفارش، آدرس مورد نظر خود را انتخاب کنید</span>
+        </div>
+        <div class="flex items-start"><span class="text-orange font-bold ml-2">•</span> <span>می‌توانید در هر زمان آدرس‌ها را ویرایش یا حذف کنید</span>
+        </div>
+        <div class="flex items-start"><span class="text-orange font-bold ml-2">•</span> <span>کد پستی را بدون خط فاصله و فقط اعداد وارد کنید</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a73c65f679b1c05',t:'MTc2NDYwNDU5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+{% endblock %}

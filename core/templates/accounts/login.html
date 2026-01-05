@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ورود به 47 Coffee</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap');
+    :root { --green:#012e29; --orange:#ef4b26; --blue:#4f847e; --white:#f7f7f7; }
+    body { font-family: "Vazirmatn", sans-serif; background-color: var(--green); color: var(--white); margin:0; display:flex; justify-content:center; align-items:center; height:100vh; }
+    .login-container { background-color:#023b34; padding:3rem 2rem; border-radius:16px; width:100%; max-width:400px; box-shadow:0 0 20px rgba(0,0,0,0.2); text-align:center; }
+    .login-container h1 { color: var(--orange); margin-bottom:1.5rem; font-size:1.8rem; }
+    .login-container p { color: var(--blue); margin-bottom:2rem; font-size:0.95rem; }
+    form { display:flex; flex-direction:column; gap:1.2rem; }
+    input { background-color:transparent; border:2px solid var(--blue); border-radius:8px; padding:0.8rem; color:var(--white); font-size:1rem; outline:none; text-align:right; transition:border-color 0.3s; }
+    input:focus { border-color: var(--orange); }
+    input::placeholder { color: var(--blue); }
+    button { background-color: var(--orange); color: var(--white); border:none; padding:0.9rem; border-radius:8px; font-size:1rem; cursor:pointer; transition:background-color 0.3s; }
+    button:hover { background-color:#d63c1c; }
+    .forgot { color: var(--blue); font-size:0.9rem; margin-top:1rem; cursor:pointer; transition:color 0.3s; }
+    .forgot:hover { color: var(--orange); }
+    @media (max-width: 500px) { .login-container { margin:1rem; padding:2rem 1.5rem; } }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>ورود به 47 Coffee</h1>
+    <p>برای ورود شماره تلفن و رمز عبور خود را وارد کنید.</p>
+
+    <form action="{% url 'accounts:login' %}" method="POST">
+      {% csrf_token %}
+      {% if form.errors %}
+        <p style="color: #ef4b26; margin-bottom: 1rem;">شماره تلفن یا رمز عبور اشتباه است.</p>
+      {% endif %}
+      {{ form.username }}
+      {{ form.password }}
+      <button type="submit">ورود</button>
+    </form>
+
+    <div class="forgot" onclick="alert('لطفاً برای بازیابی رمز عبور با پشتیبانی تماس بگیرید.')">
+      فراموشی رمز عبور؟
+    </div>
+    <p class="mt-4 text-center text-sm">
+        اگر هنوز ثبت‌نام نکرده‌اید،
+        <a href="{% url 'accounts:register' %}" class="text-custom-light-blue font-semibold hover:underline">
+            ثبت‌نام کنید
+        </a>
+    </p>
+  </div>
+  
+</body>
+</html>

@@ -1,0 +1,1420 @@
+{% extends "base.html" %}
+{% load mul %}
+{% load money %}
+{% block content %}
+
+  {% block title %}<title> جزئیات سفارش</title>{% endblock title %}
+  {% block extra_css %}
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f5f7f6;
+            color: #012e29;
+            line-height: 1.7;
+        }
+        
+        .app-wrapper {
+            display: flex;
+            height: 100%;
+            width: 100%;
+            overflow: auto;
+        }
+        
+        /* Sidebar */
+        .custom-dark-green {
+        background-color: #012e29;
+        }
+
+        .sidebar-item {
+            transition: background-color 0.2s ease;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(79, 132, 126, 0.3);
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #012e29 0%, #023d37 100%);
+            min-height: 100%;
+            padding: 0;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .sidebar-header {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-circle {
+            width: 48px;
+            height: 48px;
+            background: #ef4b26;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-text {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .brand-name {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        
+        .nav-section {
+            padding: 0 16px;
+            margin-bottom: 8px;
+        }
+        
+        .nav-section-title {
+            color: rgba(255,255,255,0.4);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 12px 8px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: rgba(239, 75, 38, 0.15);
+            color: #ef4b26;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+        }
+        
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+        
+        .nav-badge {
+            margin-right: auto;
+            background: #ef4b26;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 32px 40px;
+            overflow-y: auto;
+            min-width: 0;
+        }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #4f847e;
+            margin-bottom: 8px;
+        }
+        
+        .breadcrumb a {
+            color: #4f847e;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: #012e29;
+        }
+        
+        .breadcrumb-separator {
+            color: #ccc;
+        }
+        
+        .page-title-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #012e29;
+        }
+        
+        .order-id-badge {
+            background: #012e29;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #012e29;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #f5f5f5;
+            border-color: #012e29;
+        }
+        
+        .btn-primary {
+            background: #ef4b26;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #d43d1a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 75, 38, 0.3);
+        }
+        
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #15803d;
+        }
+        
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(1, 46, 41, 0.06);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #012e29;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(79, 132, 126, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card-body {
+            padding: 24px;
+        }
+        
+        /* Order Status Banner */
+        .status-banner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            border-radius: 14px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        
+        .status-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .status-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(245, 158, 11, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status-text h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #d97706;
+            margin-bottom: 4px;
+        }
+        
+        .status-text p {
+            font-size: 13px;
+            color: #92400e;
+        }
+        
+        .status-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .status-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        
+        .status-btn-approve {
+            background: #16a34a;
+            color: white;
+        }
+        
+        .status-btn-approve:hover {
+            background: #15803d;
+        }
+        
+        .status-btn-reject {
+            background: white;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .status-btn-reject:hover {
+            background: #fef2f2;
+            border-color: #dc2626;
+        }
+        
+        /* Shipping Form */
+        .shipping-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 380px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #92400e;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 10px 14px;
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            background: white;
+            color: #012e29;
+            transition: all 0.2s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+        
+        .form-group input::placeholder {
+            color: #aaa;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .success-banner {
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.1) 0%, rgba(22, 163, 74, 0.05) 100%) !important;
+            border: 2px solid rgba(22, 163, 74, 0.3) !important;
+        }
+        
+        /* Products Table */
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .products-table th {
+            text-align: right;
+            padding: 12px 16px;
+            background: #f8f9f9;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e8ecea;
+        }
+        
+        .products-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+        
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .product-image {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4f847e 0%, #012e29 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        
+        .product-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 4px;
+        }
+        
+        .product-details p {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+        
+        .product-specs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .spec-badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .spec-badge.weight {
+            background: rgba(79, 132, 126, 0.12);
+            color: #4f847e;
+        }
+        
+        .spec-badge.grind {
+            background: rgba(239, 75, 38, 0.1);
+            color: #ef4b26;
+        }
+        
+        .product-qty {
+            text-align: center;
+            font-weight: 600;
+            color: #012e29;
+            background: #f0f2f1;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .product-price {
+            font-weight: 600;
+            color: #012e29;
+            white-space: nowrap;
+        }
+        
+        .product-total {
+            font-weight: 700;
+            color: #012e29;
+            white-space: nowrap;
+        }
+        
+        /* Order Summary */
+        .order-summary {
+            background: #f8f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 14px;
+        }
+        
+        .summary-row:not(:last-child) {
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        
+        .summary-row .label {
+            color: #666;
+        }
+        
+        .summary-row .value {
+            font-weight: 600;
+            color: #012e29;
+        }
+        
+        .summary-row.total {
+            padding-top: 16px;
+            margin-top: 8px;
+            border-top: 2px solid #012e29;
+            border-bottom: none;
+        }
+        
+        .summary-row.total .label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #012e29;
+        }
+        
+        .summary-row.total .value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ef4b26;
+        }
+        
+        .currency {
+            font-size: 12px;
+            font-weight: 400;
+            color: #888;
+            margin-right: 4px;
+        }
+        
+        /* Customer Card */
+        .customer-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .customer-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #4f847e 0%, #012e29 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .customer-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #012e29;
+            margin-bottom: 4px;
+        }
+        
+        .customer-info p {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .customer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(239, 75, 38, 0.1);
+            color: #ef4b26;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+        
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            background: #f0f2f1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .info-content {
+            flex: 1;
+        }
+        
+        .info-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #012e29;
+        }
+        
+        .info-value a {
+            color: #4f847e;
+            text-decoration: none;
+        }
+        
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-right: 24px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: #e8ecea;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+        
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            right: -24px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e8ecea;
+        }
+        
+        .timeline-item.completed .timeline-dot {
+            background: #16a34a;
+            border-color: #16a34a;
+        }
+        
+        .timeline-item.current .timeline-dot {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+        }
+        
+        .timeline-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 4px;
+        }
+        
+        .timeline-content p {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .timeline-time {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 6px;
+        }
+        
+        /* Shipping Card */
+        .shipping-method {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #f8f9f9;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .shipping-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(79, 132, 126, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .shipping-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 2px;
+        }
+        
+        .shipping-details p {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .shipping-cost {
+            margin-right: auto;
+            font-size: 14px;
+            font-weight: 700;
+            color: #012e29;
+        }
+        
+        .address-box {
+            background: white;
+            border: 2px solid #e8ecea;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        
+        .address-box h5 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .address-box p {
+            font-size: 14px;
+            color: #012e29;
+            line-height: 1.8;
+        }
+        
+        /* Payment Card */
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #f8f9f9;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .payment-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(239, 75, 38, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .payment-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 2px;
+        }
+        
+        .payment-details p {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .payment-status {
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(22, 163, 74, 0.1);
+            color: #16a34a;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        
+        .payment-ref {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .payment-ref span {
+            font-family: 'Courier New', monospace;
+            background: #f0f2f1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-right: 8px;
+            color: #012e29;
+        }
+        
+        /* Notes Card */
+        .order-note {
+            background: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 14px;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .order-note svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 24px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-wrapper {
+                flex-direction: column;
+            }
+            
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .status-banner {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            
+            .status-info {
+                flex-direction: column;
+            }
+            
+            .products-table {
+                display: block;
+                overflow-x: auto;
+            }
+            .formatted-price {
+            font-weight: bold;
+            }
+        }
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;          /* روی همه چیز قرار بگیره */
+                top: 0;
+                right: 0;
+                height: 100%;
+                z-index: 50;              /* بالای هدر و محتوا */
+                transform: translateX(100%); /* اول پنهان باشه */
+                transition: transform 0.3s ease;
+            }
+
+            #sidebar.open {
+                transform: translateX(0); /* وقتی باز شد، ظاهر میشه */
+            }
+
+            #backdrop {
+                display: none;             /* اول مخفی */
+            }
+
+            #backdrop.show {
+                display: block;            /* وقتی سایدبار باز شد، بک‌دراپ */
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  {% endblock extra_css %}
+    <div
+        id="backdrop"
+        onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 md:hidden">
+    </div>
+ <body>
+  <div class="flex h-full min-h-full relative">
+   <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-40 w-64 custom-dark-green text-white shadow-lg
+                    transform translate-x-full transition-transform duration-300
+                    md:static md:translate-x-0">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-xl font-bold text-center">پنل کاربری</h1>
+                <p class="text-sm text-gray-300 text-center mt-2">خوش آمدید</p>
+            </div>
+            
+            <nav class="mt-6">
+                <ul class="space-y-2 px-4">
+                    <li>
+                        <a href="{% url 'dashboard:customer:home' %}" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            داشبورد
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            سفارشات من
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg> امنیت 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                            </svg>
+                             ویرایش پروفایل
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:customer:address-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            آدرس‌ها
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'website:contact' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                            </svg>
+                            پشتیبانی
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+   <main class="main-content">
+   <button
+            onclick="toggleSidebar()"
+            class="md:hidden mb-4 p-2 rounded-lg bg-white shadow text-gray-700">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+    <header class="page-header">
+     <div>
+      <nav class="breadcrumb"><a href="#">داشبورد</a> <span class="breadcrumb-separator">←</span> <a href="#">سفارشات</a> <span class="breadcrumb-separator">←</span> <span>جزئیات سفارش</span>
+      </nav>
+      <div class="page-title-row">
+       <h1 class="page-title" id="page-title">جزئیات سفارش</h1><span class="order-id-badge">{{object.id}}</span>
+      </div>
+     </div>
+     <div class="header-actions">
+        {% if object.is_successful %}
+
+            <a href="{% url 'dashboard:customer:order-invoice' pk=object.pk %}"
+            class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+            مشاهده فاکتور
+            </a>
+
+            <a href="{% url 'dashboard:customer:order-invoice-download' pk=object.pk %}"
+            class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            دانلود فاکتور
+            </a>
+
+        {% endif %}
+        </div>
+
+    </header>
+    <!-- Left Column -->
+     <div class="left-column">
+     <!-- Products Card -->
+      <div class="card" style="margin-bottom: 24px;">
+       <div class="card-header">
+        <h2 class="card-title"><span class="card-title-icon">
+          <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /> <line x1="3" y1="6" x2="21" y2="6" /> <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg></span> محصولات سفارش</h2>
+       </div>
+       <table class="products-table">
+        <thead>
+         <tr>
+          <th>محصول</th>
+          <th>قیمت واحد</th>
+          <th>تعداد</th>
+          <th>جمع</th>
+         </tr>
+        </thead>
+        <tbody>
+        {% for order_item in object.order_items.all %}
+         <tr>
+          <td>
+           <div class="product-info">
+            <div class="product-image">
+                <img src="{{ order_item.variant.product.image.url }}" alt="{{ object.variant.product.title }}" />
+               
+            </div>
+
+            <div class="product-details">
+             <h4>{{order_item.variant.product.title}}</h4>
+             <div class="product-specs"><span class="spec-badge weight">{{order_item.variant.weight}}</span>
+             {% if order_item.variant.grind_type %}
+              <span class="spec-badge grind">{{order_item.variant.grind_type}}</span>
+              {% endif %}
+             </div>
+            </div>
+           </div></td>
+          <td><span class="product-price formatted-price">{{order_item.price}}</span></td>
+          <td><span class="product-qty">{{order_item.quantity}}</span></td>
+          <td><span class="product-total">{{ order_item.price|mul:order_item.quantity|toman }}<span class="currency">تومان</span></span></td>
+         </tr>
+        {% endfor %}
+        </tbody>
+       </table>
+       <div class="card-body" style="padding-top: 0;">
+        <div class="order-summary">
+         <div class="summary-row">
+         <span class="label">جمع محصولات ({{ total_quantity }} عدد)</span> 
+         <span class="value formatted-price">{{ object.total_price }}<span class="currency">تومان</span></span>
+         </div>
+         <div class="summary-row">
+         <span class="label">هزینه ارسال</span>
+          <span class="value">درب منزل</span>
+         </div>
+         {% if object.coupon %}
+         <div class="summary-row">
+         <span class="label">تخفیف </span>
+          <span class="value" style="color: #16a34a;">{{ object.coupon.discount_percent }}٪</span>
+         </div>
+         {% endif %}
+         <div class="summary-row total">
+         <span class="label">مبلغ نهایی</span> <span class="value formatted-price">{{ object.get_price }}</span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Shipping Card -->
+      <div class="card" style="margin-bottom: 24px;">
+       <div class="card-header">
+        <h2 class="card-title"><span class="card-title-icon">
+          <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><rect x="1" y="3" width="15" height="13" /> <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /> <circle cx="5.5" cy="18.5" r="2.5" /> <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg></span> اطلاعات ارسال</h2>
+       </div>
+       <div class="card-body">
+        <div class="shipping-method">
+         <div class="shipping-icon">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><rect x="1" y="3" width="15" height="13" /> <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /> <circle cx="5.5" cy="18.5" r="2.5" /> <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+         </div>
+         <div class="shipping-details">
+          <h4>ارسال اکسپرس</h4>
+          <p>تحویل ۱ تا ۳ روز کاری</p>
+         </div><span class="shipping-cost">۲۵,۰۰۰ تومان</span>
+        </div>
+        <div class="address-box">
+         <h5>
+          <svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /> <circle cx="12" cy="10" r="3" />
+          </svg> آدرس تحویل</h5>
+         <p>{{object.get_full_address}}</p>
+          <p> کدپستی: {{object.zip_code}}</p>
+        </div>
+       </div>
+      </div>
+      
+      <!-- Payment Card -->
+      <div class="card">
+       <div class="card-header">
+        <h2 class="card-title"><span class="card-title-icon">
+          <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2" /> <line x1="1" y1="10" x2="23" y2="10" />
+          </svg></span> اطلاعات پرداخت</h2>
+       </div>
+       <div class="card-body">
+        <div class="payment-method">
+         <div class="payment-icon">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#ef4b26" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2" /> <line x1="1" y1="10" x2="23" y2="10" />
+          </svg>
+         </div>
+         <div class="payment-details">
+          <h4>پرداخت آنلاین</h4>
+          <p>درگاه زرین‌پال</p>
+         </div><span class="payment-status">
+          <svg width="12" height="12" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12" />
+          </svg> پرداخت موفق </span>
+        </div>
+        <p class="payment-ref">شماره پیگیری: <span>ZP-۸۴۵۲۱۷۶۳۹</span></p>
+       </div>
+      </div>
+     </div>
+     <!-- Right Column -->
+     <div class="right-column">
+     
+     <!-- Customer Card -->
+      <div class="card" style="margin-bottom: 24px;">
+       <div class="card-header">
+        <h2 class="card-title"><span class="card-title-icon">
+          <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />
+          </svg></span> اطلاعات مشتری</h2>
+       </div>
+       <div class="card-body">
+        <div class="customer-header">
+        
+         <div class="customer-info">
+          <h3>{{object.user.user_profile.get_fullname}} </h3>
+          <p>مشتری از آذر ۱۴۰۲</p><span class="customer-badge">
+           <svg width="10" height="10" viewbox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+           </svg> مشتری طلایی </span>
+         </div>
+        </div>
+        <div class="info-list">
+         <div class="info-item">
+          <div class="info-icon">
+           <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+           </svg>
+          </div>
+          <div class="info-content">
+           <div class="info-label">
+            شماره تماس
+           </div>
+           <div class="info-value" style="direction: ltr; text-align: right;">
+            {{object.user.user_profile.phone_number}}
+           </div>
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-icon">
+           <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /> <line x1="3" y1="6" x2="21" y2="6" /> <path d="M16 10a4 4 0 0 1-8 0" />
+           </svg>
+          </div>
+          <div class="info-content">
+           <div class="info-label">
+            تعداد سفارشات
+           </div>
+           <div class="info-value">
+            ۲۳ سفارش
+           </div>
+          </div>
+         </div>
+         <div class="info-item">
+          <div class="info-icon">
+           <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23" /> <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+           </svg>
+          </div>
+          <div class="info-content">
+           <div class="info-label">
+            مجموع خرید
+           </div>
+           <div class="info-value">
+            ۸,۴۵۰,۰۰۰ تومان
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Order Timeline -->
+      <div class="card" style="margin-bottom: 24px;">
+       <div class="card-header">
+        <h2 class="card-title"><span class="card-title-icon">
+          <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" />
+          </svg></span> تاریخچه سفارش</h2>
+       </div>
+       <div class="card-body">
+        <div class="timeline">
+         <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+           <h4>در انتظار پرداخت</h4>
+           <p>سفارش ثبت شد و منتظر پرداخت است</p>
+           <div class="timeline-time">
+            ۱۴۰۳/۰۹/۱۵ - ۱۴:۲۸
+           </div>
+          </div>
+         </div>
+         <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+           <h4>پرداخت موفق</h4>
+           <p>مبلغ ۴۸۵,۰۰۰ تومان با موفقیت پرداخت شد</p>
+           <div class="timeline-time">
+            ۱۴۰۳/۰۹/۱۵ - ۱۴:۳۲
+           </div>
+          </div>
+         </div>
+         <div class="timeline-item current">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+           <h4>ارسال شده</h4>
+           <p>سفارش تحویل پست / پیک داده شد</p>
+           <div class="timeline-time">
+            ۱۴۰۳/۰۹/۱۶ - ۱۰:۱۵
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+    </script>
+
+  <script>
+        function formatPriceInToman(element) {
+            let rawPrice = parseFloat(element.innerText);
+            let formatter = new Intl.NumberFormat('fa-IR');
+            let formattedPrice = formatter.format(rawPrice);
+            element.innerText = `${formattedPrice} تومان`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let priceElements = document.querySelectorAll('.formatted-price');
+            priceElements.forEach(element => formatPriceInToman(element));
+        });
+        const defaultConfig = {
+            page_title: 'جزئیات سفارش'
+        };
+        
+        async function onConfigChange(config) {
+            const titleEl = document.getElementById('page-title');
+            if (titleEl) {
+                titleEl.textContent = config.page_title || defaultConfig.page_title;
+            }
+        }
+        
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+        
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ['page_title', config.page_title || defaultConfig.page_title]
+            ]);
+        }
+        
+        
+        
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.slice(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        document.getElementById("shipping-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            fetch("{% url 'dashboard:admin:order-ship' pk=object.pk %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken"),
+                },
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert("سفارش با موفقیت ارسال شد");
+                    location.reload();
+                }
+            });
+        });
+                
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9af7f2d530909bf8',t:'MTc2NTk5MDUzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+{% endblock %}

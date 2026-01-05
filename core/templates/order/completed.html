@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block content %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خرید موفق</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .success-animation {
+            animation: scaleIn 0.5s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .checkmark-circle {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            display: inline-block;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+        
+        .checkmark {
+            width: 60px;
+            height: 60px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transform: translateY(-4px);
+        }
+        
+        .action-button {
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-right: 40px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: 11px;
+            top: 30px;
+            width: 2px;
+            height: calc(100% - 30px);
+            background: #e5e7eb;
+        }
+        
+        .timeline-item:last-child::before {
+            display: none;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .timeline-dot.pending {
+            border-color: #d1d5db;
+        }
+        
+        .price-highlight {
+            background: linear-gradient(135deg, #012e29 0%, #1a4d45 100%);
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 min-h-full">
+  <main class="container mx-auto px-4 py-12"><!-- Success Header -->
+   <div class="text-center mb-12 success-animation">
+    <div class="checkmark-circle mx-auto mb-6">
+     <svg class="checkmark" fill="white" viewbox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
+     </svg>
+    </div>
+    <h1 class="text-4xl font-bold text-gray-800 mb-3">سفارش شما با موفقیت ثبت شد!</h1>
+    <p class="text-lg text-gray-600 mb-2">از خرید شما متشکریم</p>
+    <p class="text-sm text-gray-500">کد پیگیری: <span class="font-mono font-bold text-gray-800">ORD-2024-123456</span></p>
+   </div><!-- Total Amount Paid -->
+   <div class="max-w-2xl mx-auto mb-8">
+    <div class="price-highlight">
+     <div class="flex items-center justify-between"><span class="text-lg">مبلغ پرداخت شده</span>
+      <div class="text-left">
+       <p class="text-3xl font-bold">۲۶,۷۵۵,۰۰۰</p>
+       <p class="text-sm opacity-80">تومان</p>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl mx-auto"><!-- Right Column - Actions -->
+    <div class="space-y-6"><!-- Action Buttons -->
+     <div class="info-card space-y-3">
+      <h3 class="text-lg font-bold text-gray-800 mb-4">عملیات</h3><a href="/order-details" class="action-button w-full custom-light-blue text-white py-3 rounded-lg font-bold">
+       <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" /> <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd" />
+       </svg> مشاهده جزئیات </a> <a href="/support" class="action-button w-full border-2 border-gray-300 text-gray-700 py-3 rounded-lg font-bold">
+       <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+       </svg> پشتیبانی </a>
+     </div><!-- Support Info -->
+     <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
+      <div class="flex items-start">
+       <svg class="w-6 h-6 text-blue-600 ml-3 flex-shrink-0" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+       </svg>
+       <div>
+        <h4 class="font-bold text-gray-800 mb-2">نیاز به کمک دارید؟</h4>
+        <p class="text-sm text-gray-700 mb-3">تیم پشتیبانی ما آماده کمک به شماست</p>
+        <p class="text-sm text-gray-600"><span class="font-semibold">تلفن:</span> ۰۲۱-۱۲۳۴۵۶۷۸</p>
+        <p class="text-sm text-gray-600"><span class="font-semibold">ایمیل:</span> support@shop.com</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Left Column - Order Tracking Timeline -->
+    <div class="space-y-6">
+     <div class="info-card">
+      <h3 class="text-lg font-bold text-gray-800 mb-6">پیگیری سفارش</h3>
+      <div class="space-y-6"><!-- Step 1 - Completed -->
+       <div class="timeline-item">
+        <div class="timeline-dot">
+         <svg class="w-3 h-3 text-green-600" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+         </svg>
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-800 mb-1">ثبت سفارش</h4>
+         <p class="text-sm text-gray-600">سفارش شما با موفقیت ثبت شد</p>
+         <p class="text-xs text-gray-500 mt-1">۱۵ اردیبهشت، ۱۴:۳۰</p>
+        </div>
+       </div><!-- Step 2 - Current -->
+       <div class="timeline-item">
+        <div class="timeline-dot">
+         <div class="w-3 h-3 rounded-full bg-green-600"></div>
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-800 mb-1">آماده‌سازی</h4>
+         <p class="text-sm text-gray-600">در حال آماده‌سازی سفارش</p>
+         <p class="text-xs text-gray-500 mt-1">در حال انجام...</p>
+        </div>
+       </div><!-- Step 3 - Pending -->
+       <div class="timeline-item">
+        <div class="timeline-dot pending">
+         <div class="w-3 h-3 rounded-full bg-gray-300"></div>
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-400 mb-1">ارسال به پست</h4>
+         <p class="text-sm text-gray-500">تحویل به پست پیشتاز</p>
+        </div>
+       </div><!-- Step 4 - Pending -->
+       <div class="timeline-item">
+        <div class="timeline-dot pending">
+         <div class="w-3 h-3 rounded-full bg-gray-300"></div>
+        </div>
+        <div>
+         <h4 class="font-bold text-gray-400 mb-1">تحویل به مشتری</h4>
+         <p class="text-sm text-gray-500">تحویل نهایی سفارش</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Back to Home Button -->
+   <div class="text-center mt-12"><a href="{% url 'website:index' %}" class="action-button custom-dark-green text-white px-8 py-4 rounded-lg font-bold text-lg inline-flex">
+     <svg class="w-6 h-6 ml-2" fill="currentColor" viewbox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+     </svg> بازگشت به صفحه اصلی </a>
+   </div>
+  </main>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a9db0ad94acd2eb',t:'MTc2NTA0NDEwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+{% endblock %}

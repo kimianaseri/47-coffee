@@ -1,0 +1,486 @@
+{% load money %}
+{% load mul %}
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاکتور کافی‌شاپ ۴۷</title>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .invoice-wrapper {
+            width: 100%;
+            height: 100%;
+            padding: 32px 24px;
+            overflow: auto;
+        }
+
+        .invoice-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(1, 46, 41, 0.15);
+            overflow: hidden;
+            border: 3px solid #012e29;
+        }
+
+        .invoice-header {
+            background: #012e29;
+            color: white;
+            padding: 48px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .invoice-header::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(79, 132, 126, 0.2);
+            border-radius: 50%;
+        }
+
+        .invoice-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            right: -30px;
+            width: 150px;
+            height: 150px;
+            background: rgba(239, 75, 38, 0.2);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: #ef4b26;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 8px 20px rgba(239, 75, 38, 0.4);
+        }
+
+        .company-info h1 {
+            font-size: 36px;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: #4f847e;
+        }
+
+        .company-info p {
+            font-size: 15px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .invoice-meta {
+            text-align: left;
+            background: rgba(79, 132, 126, 0.15);
+            padding: 24px;
+            border-radius: 12px;
+            border: 2px solid #4f847e;
+        }
+
+        .invoice-meta h2 {
+            font-size: 26px;
+            margin-bottom: 12px;
+            color: #ef4b26;
+            font-weight: bold;
+        }
+
+        .invoice-meta p {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: white;
+        }
+
+        .invoice-body {
+            padding: 40px;
+        }
+
+        .customer-section {
+            background: linear-gradient(135deg, #4f847e 0%, #6a9a95 100%);
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 15px rgba(79, 132, 126, 0.2);
+        }
+
+        .customer-section h3 {
+            font-size: 20px;
+            margin-bottom: 14px;
+            font-weight: bold;
+            color: #012e29;
+        }
+
+        .customer-section p {
+            font-size: 15px;
+            line-height: 1.9;
+            margin-bottom: 8px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .items-table thead {
+            background: #012e29;
+            color: white;
+        }
+
+        .items-table th {
+            padding: 18px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .items-table td {
+            padding: 18px;
+            text-align: right;
+            border-bottom: 1px solid #e8e8e8;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .items-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        .items-table .item-number {
+            text-align: center;
+            color: #ef4b26;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .items-table .item-name {
+            color: #012e29;
+            font-weight: 600;
+        }
+
+        .total-section {
+            margin-right: auto;
+            max-width: 400px;
+            background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+            padding: 28px;
+            border-radius: 12px;
+            border: 3px solid #4f847e;
+            box-shadow: 0 4px 20px rgba(1, 46, 41, 0.1);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 16px;
+        }
+
+        .total-row:last-child {
+            border-bottom: none;
+            margin-top: 12px;
+            padding-top: 20px;
+            border-top: 3px solid #ef4b26;
+        }
+
+        .total-row.final {
+            font-size: 24px;
+            font-weight: bold;
+            color: #012e29;
+        }
+
+        .total-row span:first-child {
+            color: #666;
+        }
+
+        .total-row.final span {
+            color: #012e29;
+        }
+
+        .discount-text {
+            color: #ef4b26;
+        }
+
+        .coffee-icon {
+            text-align: center;
+            font-size: 48px;
+            margin: 24px 0;
+            opacity: 0.3;
+        }
+
+        .note-box {
+            text-align: center;
+            color: #012e29;
+            font-size: 15px;
+            margin-top: 24px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-right: 4px solid #ef4b26;
+        }
+
+        .invoice-footer {
+            background: linear-gradient(135deg, #012e29 0%, #024a42 100%);
+            color: white;
+            padding: 32px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .invoice-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #ef4b26;
+        }
+
+        .invoice-footer p {
+            font-size: 15px;
+            line-height: 1.9;
+            margin-bottom: 8px;
+        }
+
+        .footer-highlight {
+            color: #4f847e;
+            font-weight: bold;
+        }
+
+        .footer-main {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .footer-small {
+            margin-top: 12px;
+            opacity: 0.8;
+            font-size: 13px;
+        }
+
+        @media print {
+            .invoice-wrapper {
+                padding: 0;
+            }
+            
+            .invoice-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .invoice-wrapper {
+                padding: 16px;
+            }
+
+            .invoice-header {
+                padding: 32px 24px;
+            }
+
+            .header-content {
+                flex-direction: column;
+            }
+
+            .invoice-meta {
+                text-align: right;
+                width: 100%;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+
+            .company-info h1 {
+                font-size: 28px;
+            }
+
+            .invoice-body {
+                padding: 24px;
+            }
+
+            .items-table {
+                font-size: 13px;
+            }
+
+            .items-table th,
+            .items-table td {
+                padding: 12px 8px;
+            }
+
+            .total-section {
+                max-width: 100%;
+            }
+            .formatted-price {
+            font-weight: bold;
+        }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <main class="invoice-wrapper h-full">
+   <div class="invoice-container"><!-- Header -->
+    <header class="invoice-header">
+     <div class="header-content">
+      <div class="logo-section">
+       <div class="logo">
+        47
+       </div>
+       <div class="company-info">
+        <h1>کافی‌شاپ ۴۷</h1>
+        <p>تهران، خیابان انقلاب، نبش کوچه دانشگاه</p>
+        <p>تلفن: ۰۲۱-۶۶۴۷۴۷۴۷ | info@coffee47.com</p>
+       </div>
+      </div>
+      <div class="invoice-meta">
+       <h2>فاکتور فروش</h2>
+       <p><strong>شماره: </strong>{{order.id}}</p>
+       <p><strong>تاریخ: </strong>{{object.created_date|date:"Y-m-d h:i"}}</p>
+      </div>
+     </div>
+    </header>
+    <!-- Body -->
+    <div class="invoice-body"><!-- Customer Info -->
+     <section class="customer-section">
+      <h3>☕ مشخصات مشتری</h3>
+      <p><strong>نام: </strong>{{object.user.user_profile.get_fullname}}</p>
+      <p><strong>تلفن: </strong>{{object.user.user_profile.phone_number}}</p>
+      <p><strong>آدرس تحویل: </strong>{{object.get_full_address}}</p>
+     </section>
+     <!-- Items Table -->
+     <table class="items-table">
+      <thead>
+       <tr>
+        <th>ردیف</th>
+        <th>نام محصول</th>
+        <th>وزن/مقدار</th>
+        <th>قیمت واحد</th>
+        <th>تعداد</th>
+        <th>جمع</th>
+       </tr>
+      </thead>
+      <tbody>
+      {% for order_item in object.order_items.all  %}
+       <tr>
+        <td class="item-number">{{forloop.counter}}</td>
+        <td class="item-name">{{order_item.variant.product.title}}</td>
+        <td>{{order_item.variant.weight}}</td>
+        <td class="formatted-price">{{order_item.price}}</td>
+        <td>{{order_item.quantity}}</td>
+        <td>{{ order_item.price|mul:order_item.quantity|toman }}</td>
+       </tr> 
+       {% endfor %}
+      </tbody>
+     </table>
+     <!-- Totals -->
+     <div class="total-section">
+    <div class="total-row">
+        <span>جمع کل:</span> 
+        <span class="formatted-price">{{ object.total_price }}</span>
+    </div>
+
+    {% if object.coupon %}
+        <div class="total-row">
+            <span>تخفیف :</span> 
+            <span class="discount-text">{{ object.coupon.discount_percent }} % تخفیف</span>
+        </div>
+        <div class="total-row final">
+            <span>مبلغ نهایی با اعمال تخفیف:</span> 
+            <span>{{ object.get_price }}</span>
+        </div>
+        {% else %}
+            <div class="total-row">
+                <span>تخفیف :</span> 
+                <span class="discount-text">0</span>
+            </div> <!-- Closing tag added here -->
+            <div class="total-row final">
+                <span>مبلغ نهایی :</span> 
+                <span class="formatted-price">{{ object.total_price }}</span>
+            </div>
+        {% endif %}
+       </div>
+
+     <div class="coffee-icon">
+      ☕
+     </div>
+     <div class="note-box"><strong>💚 نکته مهم:</strong> دانه‌های قهوه را در محیطی خنک و خشک و دور از نور مستقیم نگهداری کنید. برای طعمی عالی، قهوه را تازه آسیاب کنید!
+     </div>
+    </div><!-- Footer -->
+    <footer class="invoice-footer">
+     <p class="footer-main"><span class="footer-highlight">☕ از خرید شما در کافی‌شاپ ۴۷ سپاسگزاریم</span></p>
+     <p>هر فنجان قهوه، داستانی از عشق و کیفیت است</p>
+     <p class="footer-small">این فاکتور به صورت الکترونیکی صادر شده است</p>
+    </footer>
+   </div>
+  </main>
+  <script>
+        function formatPriceInToman(element) {
+            let rawPrice = parseFloat(element.innerText);
+            let formatter = new Intl.NumberFormat('fa-IR');
+            let formattedPrice = formatter.format(rawPrice);
+            element.innerText = `${formattedPrice} تومان`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let priceElements = document.querySelectorAll('.formatted-price');
+            priceElements.forEach(element => formatPriceInToman(element));
+        });
+        
+
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9acccaf05716dbcb',t:'MTc2NTUzODAwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

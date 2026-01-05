@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block content %}
+
+  {% block title %}<title>حذف کوپن</title>{% endblock title %}
+  <script src="/_sdk/element_sdk.js"></script>
+  {% block extra_css %}
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        .page-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            padding: 30px;
+            overflow: auto;
+        }
+
+        /* Back Link */
+        .back-link {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: #4f847e;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-link:hover {
+            color: #012e29;
+            transform: translateX(5px);
+        }
+
+        /* Form Container */
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 4px 16px rgba(1, 46, 41, 0.15);
+        }
+
+        .page-title {
+            font-size: 28px;
+            color: #012e29;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .warning-message {
+            background: #fff3cd;
+            border: 2px solid #ef4b26;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #012e29;
+            font-size: 14px;
+        }
+
+        .warning-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        /* Form Styles */
+        .coupon-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #012e29;
+        }
+
+        .form-input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .form-input:disabled {
+            cursor: not-allowed;
+            color: #666;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-danger {
+            background: #ef4b26;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d43e1f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 75, 38, 0.4);
+        }
+
+        .btn-secondary {
+            background: #4f847e;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #3d6a66;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 132, 126, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .page-wrapper {
+                padding: 20px;
+            }
+
+            .back-link {
+                top: 20px;
+                right: 20px;
+                font-size: 14px;
+            }
+
+            .form-container {
+                padding: 30px 20px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  {% endblock extra_css %}
+
+
+ <body class="h-full">
+  <div class="page-wrapper"><!-- Back Link --> <a href="#" class="back-link"> ← بازگشت به لیست </a> <!-- Delete Form -->
+   <div class="form-container">
+    <h2 class="page-title" id="page-title">حذف کوپن</h2>
+    <div class="warning-message">
+     <div class="warning-icon">
+      ⚠️
+     </div> آیا از حذف این کوپن اطمینان دارید؟ این عملیات قابل بازگشت نیست.
+    </div>
+    <form method="post" action=".">
+    {% csrf_token %}
+     <div class="form-group"><label for="coupon-code" class="form-label">نام کد تخفیف</label>{{object.code}}
+     </div>
+     <div class="form-group"><label for="discount-percent" class="form-label">درصد کد تخفیف</label>% {{object.discount_percent}} 
+     </div>
+     <div class="form-actions"><a href="{% url 'dashboard:admin:coupon-list' %}" class="btn btn-secondary">انصراف</a> <button type="submit" class="btn btn-danger">حذف کوپن</button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  <script>
+        const defaultConfig = {
+            page_title: "حذف کوپن"
+        };
+
+        async function onConfigChange(config) {
+            const pageTitle = config.page_title || defaultConfig.page_title;
+            document.getElementById('page-title').textContent = pageTitle;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["page_title", config.page_title || defaultConfig.page_title]
+            ]);
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        // Form submission handler
+        document.getElementById('coupon-delete-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show success message
+            const container = document.querySelector('.form-container');
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">✅</div>
+                    <h2 style="color: #012e29; margin-bottom: 15px; font-size: 24px;">کوپن با موفقیت حذف شد</h2>
+                    <p style="color: #666; margin-bottom: 30px;">کد تخفیف SUMMER2024 از سیستم حذف شده است.</p>
+                    <a href="#" class="btn btn-secondary" style="display: inline-block; text-decoration: none;">بازگشت به لیست</a>
+                </div>
+            `;
+        });
+
+        // Cancel button handler
+        document.querySelectorAll('.btn-secondary').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                // In a real app, this would navigate back
+                console.log('Navigating back to list...');
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b48ec81463dd821',t:'MTc2NjgzOTYxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+{% endblock %}

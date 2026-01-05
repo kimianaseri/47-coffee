@@ -1,0 +1,9 @@
+{
+  "name": "Django Dev",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "backend",
+  "workspaceFolder": "/usr/src/app",
+  "remoteUser": "root",
+  "postAttachCommand": "ls -la",
+  "shutdownAction": "stopCompose"
+}

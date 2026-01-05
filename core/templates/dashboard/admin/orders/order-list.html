@@ -1,0 +1,1251 @@
+{% extends "base.html" %}
+{% block content %}
+
+ {% block title %}<title> لیست سفارشات</title>{% endblock title %}
+ {% block extra_css %}
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f5f7f6;
+            color: #012e29;
+            line-height: 1.7;
+        }
+        
+        .app-wrapper {
+            display: flex;
+            height: 100%;
+            width: 100%;
+            overflow: auto;
+        }
+        
+        /* Sidebar */
+        .custom-dark-green {
+        background-color: #012e29;
+        }
+
+        .sidebar-item {
+            transition: background-color 0.2s ease;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(79, 132, 126, 0.3);
+        }
+
+        .sidebar-item.active {
+            background-color: #ef4b26;
+        }
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #012e29 0%, #023d37 100%);
+            min-height: 100%;
+            padding: 0;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .sidebar-header {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-circle {
+            width: 48px;
+            height: 48px;
+            background: #ef4b26;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-text {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .brand-name {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        
+        .nav-section {
+            padding: 0 16px;
+            margin-bottom: 8px;
+        }
+        
+        .nav-section-title {
+            color: rgba(255,255,255,0.4);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 12px 8px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: rgba(239, 75, 38, 0.15);
+            color: #ef4b26;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+        }
+        
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+        
+        .nav-badge {
+            margin-right: auto;
+            background: #ef4b26;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 32px 40px;
+            overflow-y: auto;
+            min-width: 0;
+        }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #4f847e;
+            margin-bottom: 8px;
+        }
+        
+        .breadcrumb a {
+            color: #4f847e;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: #012e29;
+        }
+        
+        .breadcrumb-separator {
+            color: #ccc;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #012e29;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #012e29;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #f5f5f5;
+            border-color: #012e29;
+        }
+        
+        .btn-primary {
+            background: #ef4b26;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #d43d1a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 75, 38, 0.3);
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(1, 46, 41, 0.06);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .stat-icon.orange {
+            background: rgba(239, 75, 38, 0.1);
+        }
+        
+        .stat-icon.green {
+            background: rgba(79, 132, 126, 0.15);
+        }
+        
+        .stat-icon.dark {
+            background: rgba(1, 46, 41, 0.1);
+        }
+        
+        .stat-info {
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #012e29;
+            line-height: 1.2;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        
+        .stat-change.positive {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+        
+        .stat-change.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+        
+        /* Filters Section */
+        .filters-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(1, 46, 41, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid #e8ecea;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #012e29;
+            background: #fafbfb;
+            transition: all 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #4f847e;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 132, 126, 0.1);
+        }
+        
+        .search-input::placeholder {
+            color: #a0a0a0;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+        
+        .filter-select {
+            padding: 12px 16px;
+            padding-left: 40px;
+            border: 2px solid #e8ecea;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #012e29;
+            background: #fafbfb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23012e29' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat left 14px center;
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.2s ease;
+            min-width: 160px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #4f847e;
+            background-color: white;
+        }
+        
+        .filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: rgba(79, 132, 126, 0.1);
+            color: #4f847e;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .filter-btn:hover {
+            background: #4f847e;
+            color: white;
+        }
+        
+        /* Orders Table */
+        .orders-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(1, 46, 41, 0.06);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #012e29;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(79, 132, 126, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .orders-count {
+            font-size: 13px;
+            color: #666;
+            font-weight: 400;
+        }
+        
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .orders-table th {
+            text-align: right;
+            padding: 14px 20px;
+            background: #f8f9f9;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e8ecea;
+            white-space: nowrap;
+        }
+        
+        .orders-table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        
+        .orders-table tbody tr:hover {
+            background: #fafbfb;
+        }
+        
+        .orders-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .order-id {
+            font-weight: 700;
+            color: #012e29;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            background: #f0f2f1;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        
+        .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4f847e 0%, #012e29 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .customer-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+            color: #012e29;
+        }
+        
+        .customer-phone {
+            font-size: 12px;
+            color: #888;
+            direction: ltr;
+            text-align: right;
+        }
+        
+        .order-items {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .order-item-text {
+            font-size: 13px;
+            color: #012e29;
+        }
+        
+        .order-item-count {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .order-price {
+            font-weight: 700;
+            color: #012e29;
+            white-space: nowrap;
+        }
+        
+        .order-price-currency {
+            font-size: 12px;
+            font-weight: 400;
+            color: #888;
+            margin-right: 4px;
+        }
+        
+        .order-date {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .order-date-day {
+            font-size: 13px;
+            color: #012e29;
+        }
+        
+        .order-date-time {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        /* Status Badges */
+        .status-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+        .status-success::before {
+            background: #16a34a;
+        }
+
+        .status-failed {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+        .status-failed::before {
+            background: #dc2626;
+        }
+
+        .status-shipped {
+            background: rgba(59, 130, 246, 0.1);
+            color: #2563eb;
+        }
+        .status-shipped::before {
+            background: #2563eb;
+        }
+        .status-pending {
+            background: rgba(245, 158, 11, 0.15);   /* زرد ملایم */
+            color: #b45309;                        /* زرد تیره خوانا */
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .status-pending::before {
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+        }
+
+
+        
+        /* Actions */
+        .order-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn-view {
+            background: rgba(79, 132, 126, 0.1);
+            color: #4f847e;
+        }
+        
+        .action-btn-view:hover {
+            background: #4f847e;
+            color: white;
+        }
+        
+        .action-btn-invoice {
+            background: rgba(1, 46, 41, 0.08);
+            color: #012e29;
+        }
+        
+        .action-btn-invoice:hover {
+            background: #012e29;
+            color: white;
+        }
+        
+        /* Pagination */
+        .pagination-wrapper {
+            padding: 20px 24px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .pagination-info {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #e8ecea;
+            background: white;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: #012e29;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .page-btn:hover {
+            border-color: #4f847e;
+            color: #4f847e;
+        }
+        
+        .page-btn.active {
+            background: #4f847e;
+            border-color: #4f847e;
+            color: white;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .page-btn-nav {
+            width: auto;
+            padding: 0 16px;
+            gap: 6px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                padding: 24px;
+            }
+            
+            .orders-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-wrapper {
+                flex-direction: column;
+            }
+            
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .filter-select {
+                width: 100%;
+            }
+            .formatted-price {
+            font-weight: bold;
+            }
+        }
+         @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;          /* روی همه چیز قرار بگیره */
+                top: 0;
+                right: 0;
+                height: 100%;
+                z-index: 50;              /* بالای هدر و محتوا */
+                transform: translateX(100%); /* اول پنهان باشه */
+                transition: transform 0.3s ease;
+            }
+
+            #sidebar.open {
+                transform: translateX(0); /* وقتی باز شد، ظاهر میشه */
+            }
+
+            #backdrop {
+                display: none;             /* اول مخفی */
+            }
+
+            #backdrop.show {
+                display: block;            /* وقتی سایدبار باز شد، بک‌دراپ */
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ {% endblock extra_css %}
+ <div
+        id="backdrop"
+        onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 md:hidden">
+    </div>
+ <body>
+  <div class="app-wrapper">
+   <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-40 w-64 custom-dark-green text-white shadow-lg
+                    transform translate-x-full transition-transform duration-300
+                    md:static md:translate-x-0">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-xl font-bold text-center">پنل مدیریت</h1>
+                <p class="text-sm text-gray-300 text-center mt-2">سیستم مدیریت محتوا</p>
+            </div>
+            
+            <nav class="mt-6">
+                <ul class="space-y-2 px-4">
+                    <li>
+                        <a href="{% url 'dashboard:admin:home' %}" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            داشبورد
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            کاربران
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:product-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+                            </svg>
+                            محصولات
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                            سفارشات
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:review-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                                <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+                            </svg>
+                            نظرات و کامنت ها
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg> امنیت 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'dashboard:admin:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+                            </svg> ویرایش پروفایل 
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+                            <svg class="w-5 h-5 ml-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                            </svg>
+                            تنظیمات
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+
+        </aside>
+   <main class="main-content">
+   <button
+            onclick="toggleSidebar()"
+            class="md:hidden mb-4 p-2 rounded-lg bg-white shadow text-gray-700">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+    <header class="page-header">
+     <div>
+      <nav class="breadcrumb"><a href="{% url 'dashboard:admin:home'  %}">داشبورد</a> <span class="breadcrumb-separator">←</span> <span>سفارشات</span>
+      </nav>
+      <h1 class="page-title" id="page-title">لیست سفارشات</h1>
+     </div>
+
+    </header>
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+     <div class="stat-card">
+      <div class="stat-icon orange">
+       <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#ef4b26" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /> <line x1="3" y1="6" x2="21" y2="6" /> <path d="M16 10a4 4 0 0 1-8 0" />
+       </svg>
+      </div>
+      <div class="stat-info">
+            <div class="stat-value">
+                {{ total_orders}}
+            </div>
+            <div class="stat-label">
+                کل سفارشات
+            </div>
+            <div class="stat-change {% if change_percent >= 0 %}positive{% else %}negative{% endif %}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                    <polyline points="17 6 23 6 23 12" />
+                </svg>
+                {{ change_percent }}٪ از ماه قبل
+            </div>
+        </div>
+
+     </div>
+            <div class="stat-card">
+            <div class="stat-icon green">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" /> 
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">
+                    {{ pending_orders }}
+                </div>
+                <div class="stat-label">
+                    در انتظار بررسی
+                </div>
+            </div>
+        </div>
+
+     <div class="stat-card">
+            <div class="stat-icon dark">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#012e29" stroke-width="2">
+                    <rect x="1" y="3" width="15" height="13" /> 
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /> 
+                    <circle cx="5.5" cy="18.5" r="2.5" /> 
+                    <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">
+                    {{ shipped_orders }}
+                </div>
+                <div class="stat-label">
+                    ارسال شده
+                </div>
+            </div>
+        </div>
+
+     <div class="stat-card">
+    <div class="stat-icon green">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23" /> 
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+    </div>
+    <div class="stat-info">
+        <div class="stat-value">
+            {{ sales_this_month }}M
+        </div>
+        <div class="stat-label">
+            فروش این ماه (تومان)
+        </div>
+    </div>
+</div>
+
+    </div>
+    
+   <!-- Filters -->
+<form method="get" class="filters-section flex flex-wrap items-center gap-3 mb-4">
+
+    <!-- Search -->
+    <div class="search-box flex items-center border rounded px-3 py-1">
+        <svg class="search-icon mr-2" width="18" height="18" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+            type="text"
+            name="q"
+            id="search-query-filter"
+            class="search-input outline-none"
+            placeholder="جستجو در سفارشات (شماره سفارش، نام مشتری، تلفن...)"
+            value="{{ request.GET.q|default_if_none:'' }}"
+        >
+    </div>
+
+    <!-- Status -->
+    <select name="status" class="filter-select border rounded px-2 py-1">
+        <option value="">وضعیت سفارش</option>
+        <option value="1" {% if request.GET.status == "1" %}selected{% endif %}>در انتظار پرداخت</option>
+        <option value="2" {% if request.GET.status == "2" %}selected{% endif %}>موفقیت آمیز</option>
+        <option value="3" {% if request.GET.status == "3" %}selected{% endif %}>لغو شده</option>
+        <option value="4" {% if request.GET.status == "4" %}selected{% endif %}>ارسال شده</option>
+    </select>
+
+    <!-- Ordering -->
+    <select name="order_by" class="filter-select border rounded px-2 py-1">
+        <option value="">مرتب‌سازی بر اساس</option>
+        <option value="created_date" {% if request.GET.order_by == "created_date" %}selected{% endif %}>
+            قدیمی‌ترین
+        </option>Invalid page (2): That page contains no results
+        <option value="-created_date" {% if request.GET.order_by == "-created_date" %}selected{% endif %}>
+            جدیدترین
+        </option>
+    </select>
+
+    <!-- Submit -->
+    <button type="submit" class="filter-btn flex items-center border rounded px-3 py-1">
+        <svg width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" class="ml-1">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+        اعمال فیلتر
+    </button>
+
+</form>
+
+
+    
+    <!-- Orders Table -->
+    <div class="orders-card">
+     <div class="card-header">
+      <h2 class="card-title"><span class="card-title-icon">
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#4f847e" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /> <line x1="3" y1="6" x2="21" y2="6" /> <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg></span> سفارشات اخیر <span class="orders-count">(۱,۲۴۸ سفارش)</span></h2>
+     </div>
+     <table class="orders-table">
+      <thead>
+       <tr>
+        <th>شماره سفارش</th>
+        <th>مشتری</th>
+        <th>محصولات</th>
+        <th>مبلغ کل</th>
+        <th>تاریخ</th>
+        <th>وضعیت</th>
+        <th>عملیات</th>
+       </tr>
+      </thead>
+      {% for object in object_list %}
+      <tbody>
+       <tr>
+        <td><span class="order-id">{{object.id}}</span></td>
+        <td>
+         <div class="customer-info">
+          <div class="customer-avatar">
+           {{ object.user.user.profile.get.first_name|slice:":1" }} {{ object.user.user.profile.last_name|slice:":1" }}
+          </div>
+          <div class="customer-details"><span class="customer-name">{{object.user.user_profile.get_fullname}}</span>
+           <span class="customer-phone">{{object.user.user_profile.phone_number}}</span>
+          </div>
+         </div></td>
+        <td>
+        {% with items=object.order_items.all %}
+            {% if items %}
+                <div class="order-items">
+                    <span class="order-item-text">
+                        {{ items.0.variant.product.title }}
+                    </span>
+
+                    {% if items|length > 1 %}
+                        <span class="order-item-count">
+                            + {{ items|length|add:"-1" }} محصول دیگر
+                        </span>
+                    {% endif %}
+                </div>
+            {% endif %}
+         {% endwith %}
+
+         </td>
+        <td><span class="order-price formatted-price">{{object.total_price}}</span></td>
+        <td>
+         <div class="order-date"><span class="order-date-day">{{object.created_date|date:"Y-m-d h:i"}}</span> 
+         </div></td>
+        <td><span class="status-badge {{ object.status_css_class }}">{{object.get_status.label}}</span></td>
+        <td>
+         <div class="order-actions">
+
+            <!-- مشاهده جزئیات سفارش -->
+            <a href="{% url 'dashboard:admin:order-detail' pk=object.pk %}"
+            class="action-btn action-btn-view"
+            title="مشاهده جزئیات">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </a>
+
+            <!-- فاکتور: فقط اگر پرداخت موفق بوده -->
+            {% if object.is_successful %}
+                <a href="{% url 'dashboard:admin:order-invoice' pk=object.pk %}"
+                class="action-btn action-btn-invoice"
+                title="دانلود فاکتور">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </a>
+            {% endif %}
+
+        </div>
+
+         </td>
+       </tr>
+      </tbody> 
+      {% endfor %}
+     </table>
+
+
+     <!-- Pagination Section -->
+        <div class="pagination-wrapper" style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    
+        
+        
+        <!-- Page Buttons -->
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button style="padding: 8px 16px; background-color: #f5f5f5; color: #666; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif;" 
+                    {% if page_obj.has_previous %}onclick="changePage({{ page_obj.previous_page_number }})"{% else %}disabled{% endif %}>
+                ← قبلی
+            </button>
+
+            {% for i in page_obj.paginator.page_range %}
+                <button style="padding: 8px 14px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif; transition: all 0.3s;"
+                        onclick="changePage({{ i }})"
+                        {% if page_obj.number == i %}style="background-color:#ef4b26;color:white;"{% else %}style="background-color:#f5f5f5;color:#012e29;"{% endif %}>
+                    {{ i }}
+                </button>
+            {% endfor %}
+
+            <button style="padding: 8px 16px; background-color: #4f847e; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif;"
+                    {% if page_obj.has_next %}onclick="changePage({{ page_obj.next_page_number }})"{% else %}disabled{% endif %}>
+                بعدی →
+            </button>
+        </div>
+
+
+        <!-- Page Size Selector -->
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 5px;">
+            <label style="color: #666; font-size: 14px;">نمایش در هر صفحه:</label>
+            <select id="page-size" style="padding: 8px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 14px; font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif; cursor: pointer;" onchange="changePage(1)">
+                <option value="4" {% if request.GET.page_size == '4' %}selected{% endif %}>۴</option>
+                <option value="10" {% if request.GET.page_size == '10' %}selected{% endif %}>۱۰</option>
+                <option value="20" {% if request.GET.page_size == '20' %}selected{% endif %}>۲۰</option>
+                <option value="50" {% if request.GET.page_size == '50' %}selected{% endif %}>۵۰</option>
+            </select>
+        </div>
+        </div>
+
+
+    </div>
+   </main>
+  </div>
+  <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+    </script>
+  <script>
+        const defaultConfig = {
+            page_title: 'لیست سفارشات'
+        };
+        
+        async function onConfigChange(config) {
+            const titleEl = document.getElementById('page-title');
+            if (titleEl) {
+                titleEl.textContent = config.page_title || defaultConfig.page_title;
+            }
+        }
+        
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+        
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ['page_title', config.page_title || defaultConfig.page_title]
+            ]);
+        }
+        
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+        $(document).ready(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            $("#page-size-filter").val(current_url_params.get("page_size") || "10")
+            $("#order-by-filter").val(current_url_params.get("order_by") || "")
+            $("#search-query-filter").val(current_url_params.get("q") || "")
+            $("#status-type-filter").val(current_url_params.get("status") || "")
+
+        });
+        $('#page-size-filter').change(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            var selectedOption = $(this).val();
+            current_url_params.set("page_size", selectedOption)
+            current_url_params.delete("page");
+            let new_url = window.location.pathname + "?" + current_url_params.toString()
+            window.location.href = new_url
+        });
+        $('#order-by-filter').change(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            var selectedOption = $(this).val();
+            current_url_params.set("order_by", selectedOption)
+            let new_url = window.location.pathname + "?" + current_url_params.toString()
+            window.location.href = new_url
+        });
+        function formatPriceInToman(element) {
+            let rawPrice = parseFloat(element.innerText);
+            let formatter = new Intl.NumberFormat('fa-IR');
+            let formattedPrice = formatter.format(rawPrice);
+            element.innerText = `${formattedPrice} تومان`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let priceElements = document.querySelectorAll('.formatted-price');
+            priceElements.forEach(element => formatPriceInToman(element));
+        });
+        function changePage(page) {
+            if(page < 1) page = 1;
+            const urlParams = new URLSearchParams(window.location.search);
+
+            urlParams.set('page', page);
+            urlParams.set('page_size', document.getElementById('page-size').value);
+        }
+        
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9af66438d062ae0b',t:'MTc2NTk3NDIwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+{% endblock %}

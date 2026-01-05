@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+
+    {% block title %}<title>خلاصه سبد خرید</title>{% endblock %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Tahoma', 'Arial', sans-serif;
+        }
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-custom-dark-green { color: #012e29; }
+        .text-custom-orange { color: #ef4b26; }
+        .text-custom-light-blue { color: #4f847e; }
+        .border-custom-light-blue { border-color: #4f847e; }
+        .hover\:bg-custom-orange:hover { background-color: #ef4b26; }
+        .hover\:bg-custom-light-blue:hover { background-color: #4f847e; }
+        .formatted-price {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-full">
+    <main class="max-w-4xl mx-auto p-6">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- Header -->
+            <div class="custom-dark-green px-6 py-4">
+                <h1 class="text-2xl font-bold text-white"> سبد خرید</h1>
+                <p class="text-gray-200 mt-1">محصولات انتخابی خود را بررسی کنید</p>
+            </div>
+            {% if cart_items %}
+                <!-- Cart Items -->
+                <div class="p-6">
+                    <div id="cartItems" class="space-y-4">
+                        {% for item in cart_items %}
+                        <!-- Product 1 -->
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                            <div class="flex items-center space-x-4 space-x-reverse">
+                                <div class="w-16 h-16 custom-light-blue rounded-lg flex items-center justify-center overflow-hidden">
+                                    <img src="{{item.variant_obj.product.image.url}}" alt=" عکس محصول" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                    <span class="text-2xl hidden"></span>
+                                </div>
+                                <div class="text-left">
+                                    <h3 class="font-semibold text-gray-800">
+                                    <a href="{% url 'shop:product-detail' slug=item.variant_obj.product.slug %}" target="_blank" rel="noopener noreferrer" class="hover:text-custom-light-blue transition-colors">{{item.variant_obj.product.title}}</a>
+                                    </h3>
+                                    <div class="d-grid gap-1">
+                                        <div class="text-body">
+                                            <span class="small">دسته بندی:</span>
+                                            <span class="fw-semibold small">
+                                                {% for category in item.variant_obj.product.category.all %} 
+                                                <a href="#" class="hover:text-custom-light-blue transition-colors">{{category.title}}</a>
+                                                {% if not forloop.last %} ,{% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="text-sm text-gray-600 mt-1">
+    <span>وزن: {{ item.variant_obj.weight }}</span>
+    {% if item.variant_obj.grind_type %}
+        <span class="mx-2">|</span>
+        <span>نوع آسیاب: {{ item.variant_obj.grind_type }}</span>
+    {% endif %}
+</div>
+                                    <p class="text-lg font-bold text-custom-light-blue formatted-price">{{item.variant_obj.get_price}}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4 space-x-reverse">
+                                
+                                <select id="qty-1" onchange="changeProductQuantity('{{item.variant_id}}',this.value)" class="border border-custom-light-blue rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-custom-light-blue">
+                                    {% with ''|center:item.variant_obj.stock as range %}
+                                    {% for _ in range %}
+                                    <option value="{{ forloop.counter }}" 
+                                    {% if forloop.counter == item.quantity %} selected {% endif %}>
+                                        {{ forloop.counter }}</option>
+                                    {% endfor %}
+                                    {% endwith %}
+                                
+                                </select>
+                                <div class="text-right">
+                                    <p class="font-bold text-lg text-custom-dark-green formatted-price"
+                                    id="total-{{ item.product_id }}">
+                                        {{ item.total_price }}
+                                    </p>
+
+                                    <button
+                                        type="button"
+                                        onclick="removeProduct('{{ item.variant_id }}')"
+                                        class="mt-1 text-sm text-custom-orange hover:text-red-600 font-semibold">
+                                        ✕ حذف
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Cart Summary -->
+                    <div class="mt-8 border-t pt-6">
+                        <div class="bg-gray-50 rounded-lg p-6 ">
+                            <div class="space-y-3">
+                                <div class="flex justify-between text-gray-600">
+                                    <span>جمع کل:</span>
+                                    <span id="subtotal" class="formatted-price">{{total_payment_price}} تومان</span>
+                                </div>
+                            
+                                <hr class="border-gray-300">
+                                <div class="flex justify-between text-xl font-bold text-custom-dark-green">
+                                    <span>مبلغ نهایی:</span>
+                                    <span id="grandTotal" class="formatted-price">{{total_payment_price}} تومان</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 space-y-3">
+                            <a href="{% url 'order:checkout' %}" class="block w-full custom-dark-green text-white py-3 px-6 rounded-lg font-semibold hover:bg-custom-orange transition-all duration-200 transform hover:scale-105 text-center"> ادامه فرآیند خرید </a> 
+                            <a href="{% url 'shop:product-grid' %}" 
+                                class="w-full inline-block border-2 border-custom-light-blue text-custom-dark-green py-3 px-6 rounded-lg font-semibold text-center hover:bg-custom-light-blue hover:text-white transition-colors">
+                                    بازگشت به لیست محصولات 
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                    <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
+    
+                    <!-- Icon -->
+                    <div class="w-24 h-24 rounded-full custom-light-blue flex items-center justify-center mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-white" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.2 6h12.4M7 13h10M10 21a1 1 0 11-2 0 1 1 0 012 0zm8 0a1 1 0 11-2 0 1 1 0 012 0z"/>
+                        </svg>
+                    </div>
+
+                    <!-- Text -->
+                    <h2 class="text-xl font-bold text-custom-dark-green mb-2">
+                        سبد خرید شما خالی است
+                    </h2>
+
+                    <p class="text-gray-500 mb-6 max-w-md">
+                        هنوز محصولی به سبد خرید اضافه نکرده‌اید.  
+                        از قهوه‌های تخصصی ما دیدن کنید ☕
+                    </p>
+
+                    <!-- CTA -->
+                    <a href="{% url 'shop:product-grid' %}"
+                    class="custom-orange text-white px-8 py-3 rounded-lg font-semibold
+                            hover:bg-custom-light-blue transition-colors">
+                        مشاهده محصولات
+                    </a>
+
+                </div>
+            {% endif %}
+
+        </div>
+    </main>
+
+    <script>
+        
+
+        function formatPriceInToman(element) {
+            let rawPrice = parseFloat(element.innerText);
+            let formatter = new Intl.NumberFormat('fa-IR');
+            let formattedPrice = formatter.format(rawPrice);
+            element.innerText = `${formattedPrice} تومان`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let priceElements = document.querySelectorAll('.formatted-price');
+            priceElements.forEach(element => formatPriceInToman(element));
+        });
+        
+        function changeProductQuantity(variant_id,quantity){
+            $.ajax({
+                url: "{%  url 'cart:session-update-product-quantity' %}",
+                method: 'POST',
+                data: {
+                    variant_id: variant_id,
+                    quantity: quantity,
+                    csrfmiddlewaretoken: '{{ csrf_token }}'
+    
+                 },
+                success: function (response) {
+                console.log(response);
+                window.location.reload();
+                // do something with the response data
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.log(errorThrown);
+                    // handle the error case
+                }
+            });
+        }
+
+        function removeProduct(variant_id){
+            $.ajax({
+                url: "{%  url 'cart:session-remove-product' %}",
+                method: 'POST',
+                data: {
+                    variant_id: variant_id,
+                    csrfmiddlewaretoken: '{{ csrf_token }}'
+                
+                },
+                success: function (response) {
+                    console.log(response);
+                    window.location.reload();
+                    // do something with the response data
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.log(errorThrown);
+                    // handle the error case
+                }
+            });
+        }
+
+        
+
+        
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9928e97286cdc751',t:'MTc2MTEzNTI0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+
+{% endblock %}

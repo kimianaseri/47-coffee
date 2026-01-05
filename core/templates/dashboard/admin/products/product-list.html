@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% block content %}
+  {% block title %}<title>مدیریت محصولات</title>{% endblock title %}
+  {% block extra_css %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .custom-dark-green { background-color: #012e29; }
+        .custom-orange { background-color: #ef4b26; }
+        .custom-light-blue { background-color: #4f847e; }
+        .text-dark-green { color: #012e29; }
+        .text-orange { color: #ef4b26; }
+        .text-light-blue { color: #4f847e; }
+        .border-orange { border-color: #ef4b26; }
+        .hover-orange:hover { background-color: #d63e20; }
+        .hover-light-blue:hover { background-color: #3f6b66; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .form-input {
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus {
+            border-color: #ef4b26;
+            box-shadow: 0 0 0 3px rgba(239, 75, 38, 0.1);
+        }
+        
+        .success-message {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .error-message {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .product-image-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+        
+        .delete-confirm-btn {
+            background-color: #ef4b26;
+        }
+        
+        .delete-confirm-btn:hover {
+            background-color: #d63e20;
+        }
+        .formatted-price {
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;          /* روی همه چیز قرار بگیره */
+                top: 0;
+                right: 0;
+                height: 100%;
+                z-index: 50;              /* بالای هدر و محتوا */
+                transform: translateX(100%); /* اول پنهان باشه */
+                transition: transform 0.3s ease;
+            }
+
+            #sidebar.open {
+                transform: translateX(0); /* وقتی باز شد، ظاهر میشه */
+            }
+
+            #backdrop {
+                display: none;             /* اول مخفی */
+            }
+
+            #backdrop.show {
+                display: block;            /* وقتی سایدبار باز شد، بک‌دراپ */
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  {% endblock extra_css %}
+ <div
+        id="backdrop"
+        onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 md:hidden">
+    </div>
+ <body class="bg-gray-50 h-full">
+  <div class="flex h-full min-h-full"><!-- Sidebar -->
+   <aside id="sidebar"
+            class="fixed inset-y-0 right-0 z-40 w-64 custom-dark-green text-white shadow-lg
+                    transform translate-x-full transition-transform duration-300
+                    md:static md:translate-x-0">
+    <div class="p-6 border-b border-gray-600">
+     <h1 class="text-xl font-bold text-center">پنل مدیریت</h1>
+     <p class="text-sm text-gray-300 text-center mt-2">سیستم مدیریت محتوا</p>
+    </div>
+    <nav class="mt-6">
+     <ul class="space-y-2 px-4">
+      <li><a href="{% url 'dashboard:admin:home' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+        </svg> داشبورد </a></li>
+      <li><a href="#" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg> کاربران </a></li>
+      <li><a href="#" class="sidebar-item active flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+        </svg> محصولات </a></li>
+      <li><a href="{% url 'dashboard:admin:order-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+        </svg> سفارشات </a></li>
+      <li><a href="{% url 'dashboard:admin:review-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path> <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+        </svg> نظرات و کامنت ها </a></li>
+      <li><a href="{% url 'dashboard:admin:security-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg> امنیت </a></li>
+      <li><a href="{% url 'dashboard:admin:profile-edit' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+        </svg> ویرایش پروفایل </a></li>
+      <li><a href="{% url 'dashboard:admin:coupon-list' %}" class="sidebar-item flex items-center px-4 py-3 rounded-lg">
+        <svg class="w-5 h-5 ml-3" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+        </svg> کد تخفیف </a></li>
+     </ul>
+    </nav>
+   </aside><!-- Main Content -->
+   <main class="flex-1 overflow-auto">
+   <button
+            onclick="toggleSidebar()"
+            class="md:hidden mb-4 p-2 rounded-lg bg-white shadow text-gray-700">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+   <!-- Header -->
+    <header class="bg-white shadow-sm border-b px-6 py-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <h2 class="text-2xl font-bold text-dark-green">مدیریت محصولات</h2>
+       <p class="text-gray-600 mt-1">افزودن، ویرایش و حذف محصولات</p>
+      </div>
+      <div class="flex items-center space-x-4 space-x-reverse"><a href="{% url 'dashboard:admin:product-create' %}" class="custom-orange hover-orange text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center">
+        <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"></path>
+        </svg> افزودن محصول جدید </a> <button class="relative p-2 text-gray-600 hover:text-orange transition-colors">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"></path>
+        </svg><span class="absolute top-0 right-0 w-2 h-2 custom-orange rounded-full"></span> </button> <button class="custom-orange hover-orange text-white px-4 py-2 rounded-lg font-medium transition-colors"> خروج </button>
+      </div>
+     </div>
+    </header><!-- Content Area -->
+    <div class="p-6">
+    <!-- Statistics Cards -->
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+       <div class="flex items-center justify-between">
+        <div>
+            <p class="text-gray-600 text-sm mb-1">کل محصولات</p>
+            <p class="text-2xl font-bold text-dark-green" id="totalProducts">
+                {{ total_items }}
+            </p>
+        </div>
+
+        <div class="w-12 h-12 custom-light-blue rounded-lg flex items-center justify-center">
+         <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path>
+         </svg>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+       <div class="flex items-center justify-between">
+        <div>
+            <p class="text-gray-600 text-sm mb-1">محصولات فعال</p>
+            <p class="text-2xl font-bold text-green-600" id="activeProducts">
+                {{ active_products }}
+            </p>
+        </div>
+        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+         <svg class="w-6 h-6 text-green-600" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+         </svg>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-gray-600 text-sm mb-1">محصولات غیرفعال</p>
+         <p class="text-2xl font-bold text-gray-600" id="inactiveProducts">{{deactive_products}}</p>
+        </div>
+        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+         <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"></path>
+         </svg>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-gray-600 text-sm mb-1">دسته‌بندی‌ها</p>
+         <p class="text-2xl font-bold text-dark-green" id="totalCategories">{{total_categories}}</p>
+        </div>
+        <div class="w-12 h-12 custom-orange rounded-lg flex items-center justify-center">
+         <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+         </svg>
+        </div>
+       </div>
+      </div>
+     </div><!-- Search and Filter -->
+     <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+      <form id="searchFilterForm" action=".">
+       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="md:col-span-2"><label for="searchInput" class="block text-sm font-medium text-gray-700 mb-2">جستجو</label>
+         <div class="relative"><input type="text"  class="form-input w-full px-4 py-3 pr-10 border border-gray-300 rounded-lg focus:outline-none" placeholder="جستجو بر اساس نام محصول..." name="q" id="search-query-filter">
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+           <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+           </svg>
+          </div>
+         </div>
+        </div>
+        <div><label for="categoryFilter" class="block text-sm font-medium text-gray-700 mb-2">دسته‌بندی</label> <select name="category_id" id="category-id-filter" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"> {% for category in categories %}<option value="{{category.id}}">{{category.title}}</option>{% endfor %} </select>
+        </div>
+        <div><label for="statusFilter" class="block text-sm font-medium text-gray-700 mb-2">وضعیت</label> <select id="statusFilter" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"> <option value="">همه</option> <option value="active">فعال</option> <option value="inactive">غیرفعال</option> </select>
+        </div>
+       </div>
+       <div class="mt-4 flex justify-between items-center">
+        <div class="flex items-center gap-3"><label for="sortBy" class="text-sm font-medium text-gray-700">مرتب‌سازی بر اساس:</label> <select name="order_by" id="order-by-filter"  class="form-input px-4 py-2 border border-gray-300 rounded-lg focus:outline-none">  <option value="" selected>مرتب سازی</option>
+            <option value="-created_date">جدیدترین</option>
+            <option value="created_date">قدیمی ترین</option>
+            <option value="-price">بیشترین قیمت</option>
+            <option value="price">کمترین قیمت</option> </select>
+        </div>
+        <div class="flex gap-3"><button type="submit" id="resetButton" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"> پاک کردن فیلترها </button> <button type="submit" class="custom-orange hover-orange text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center">
+          <svg class="w-5 h-5 ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+          </svg> جستجو </button>
+        </div>
+       </div>
+      </form>
+     </div><!-- Products Table -->
+     <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
+      <div class="overflow-x-auto">
+       <table class="w-full">
+        <thead class="custom-dark-green text-white">
+         <tr>
+          <th class="px-6 py-4 text-right text-sm font-semibold">تصویر</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">نام محصول</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">دسته‌بندی</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">قیمت</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">تخفیف</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">وزن</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">موجودی</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">وضعیت</th>
+          <th class="px-6 py-4 text-right text-sm font-semibold">عملیات</th>
+         </tr>
+        </thead>
+        <tbody id="productsTableBody" class="divide-y divide-gray-200">
+        {% for object in object_list %}
+         <tr class="hover:bg-gray-50 transition-colors" data-category="electronics" data-status="active" data-name="لپ‌تاپ ایسوس" data-description="لپ‌تاپ ایسوس مدل VivoBook با پردازنده Core i5">
+          <td class="px-6 py-4"><img src="{{object.image.url}}" class="w-12 h-12 rounded-lg object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+           <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center" style="display:none;">
+            <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+            </svg>
+           </div></td>
+          <td class="px-6 py-4">
+           <div class="font-medium text-gray-900">
+            {{object.title}}
+           </div>
+           <div class="text-sm text-gray-500">
+            {{object.brief_description}}
+           </div></td>
+          <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"> {% for category in object.category.all %} {{category.title}}{% if not forloop.last %},{% endif %} {% endfor %} </span></td>
+          <td class="px-6 py-4">
+           <div class="font-medium text-gray-900 formatted-price">
+            {{object.price}}
+           </div></td>
+            <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800"> {{object.discount_percent}} </span></td>
+          <td class="px-6 py-4">
+           <div class="font-medium text-gray-600">
+            {{ object.weight.display_weight }}
+           </div></td>
+          <td class="px-6 py-4">
+           <div class="font-medium text-green-600">
+            {{object.stock}} عدد
+           </div></td>
+          <td class="px-6 py-4">{% if object.is_published %}<span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800"> فعال </span>{% else %} <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800"> غیر فعال </span>{% endif %}</td>
+          <td class="px-6 py-4">
+           <div class="flex space-x-2 space-x-reverse"><a href="{% url 'dashboard:admin:product-edit' pk=object.pk %}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="ویرایش">
+             <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"></path>
+             </svg></a> <a href="{% url 'dashboard:admin:product-delete' pk=object.pk %}" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="حذف">
+             <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+             </svg></a>
+           </div></td>
+         </tr>
+        {% endfor %}
+        </tbody>
+       </table>
+      </div><!-- Empty State -->
+      <div id="emptyState" class="text-center py-12 hidden">
+       <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+       </svg>
+       <h3 class="text-lg font-semibold text-gray-900 mb-2">هیچ محصولی یافت نشد</h3>
+       <p class="text-gray-600 mb-4">برای شروع، محصول جدیدی اضافه کنید</p><a href="#add-product" class="inline-block custom-orange hover-orange text-white px-6 py-2 rounded-lg font-medium transition-colors"> افزودن محصول </a>
+      </div><!-- Table End Indicator -->
+      <div class="custom-dark-green text-white text-center py-3 text-sm font-medium">
+       <svg class="w-4 h-4 inline-block ml-2" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clip-rule="evenodd"></path>
+       </svg> پایان لیست محصولات
+      </div>
+     </div>
+    </div><!-- Success/Error Messages -->
+    <div id="messageContainer" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50"></div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+    </script>
+    <script>
+        function formatPriceInToman(element) {
+            let rawPrice = parseFloat(element.innerText);
+            let formatter = new Intl.NumberFormat('fa-IR');
+            let formattedPrice = formatter.format(rawPrice);
+            element.innerText = `${formattedPrice} تومان`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let priceElements = document.querySelectorAll('.formatted-price');
+            priceElements.forEach(element => formatPriceInToman(element));
+        });
+    
+
+        $(document).ready(function () {
+            let current_url_params = new URLSearchParams(window.location.search)
+            $("#order-by-filter").val(current_url_params.get("order_by") || "")
+            $("#search-query-filter").val(current_url_params.get("q") || "")
+            $("#min-price-filter").val(current_url_params.get("min_price") || "")
+            $("#max-price-filter").val(current_url_params.get("max_price") || "")
+            $("#category-id-filter").val(current_url_params.get("category_id") || "")
+
+        });
+
+        // Reset button
+        document.getElementById('resetButton').addEventListener('click', function() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('sortBy').value = '';
+            filterProducts();
+        });
+       
+    </script>
+   </main>
+  </div>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99b592f116ae90f7',t:'MTc2MjYxMDE4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+ </body>
+{% endblock %}

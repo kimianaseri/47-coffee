@@ -1,0 +1,1083 @@
+{% extends "base.html" %}
+{% block content %}
+  {% block title %}<title>جزئیات محصول - {{ product.title }}</title>{% endblock title %}
+  {% block extra_css %}
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            min-height: 100%;
+            background: #f5f5f5;
+            overflow-auto;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .breadcrumb-list {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .breadcrumb-link {
+            color: #4f847e;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .breadcrumb-link:hover {
+            color: #012e29;
+        }
+
+        .breadcrumb-separator {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .breadcrumb-current {
+            color: #012e29;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Product Main Section */
+        .product-main {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: start;
+        }
+
+        .product-image-section {
+            position: relative;
+        }
+
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(1,46,41,0.2);
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info-section h1 {
+            font-size: 32px;
+            color: #012e29;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .product-origin {
+            color: #ef4b26;
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stars {
+            color: #ef4b26;
+            font-size: 20px;
+        }
+
+        .rating-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .brief-description {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-right: 4px solid #4f847e;
+            border-radius: 4px;
+        }
+
+        /* Selection Sections */
+        .selection-section {
+            margin-bottom: 30px;
+        }
+
+        .section-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .option-item {
+            padding: 14px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-weight: 500;
+        }
+
+        .option-item:hover {
+            border-color: #4f847e;
+            background: #f0f7f6;
+            transform: translateY(-2px);
+        }
+
+        .option-item.selected {
+            border-color: #ef4b26;
+            background: #fff5f3;
+            color: #ef4b26;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            max-width: 200px;
+        }
+
+        .quantity-btn {
+            width: 45px;
+            height: 45px;
+            border: 2px solid #4f847e;
+            background: white;
+            color: #012e29;
+            font-size: 24px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-btn:hover {
+            background: #4f847e;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .quantity-btn:active {
+            transform: scale(0.95);
+        }
+
+        .quantity-input {
+            width: 70px;
+            height: 45px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+            color: #012e29;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: #4f847e;
+        }
+
+        .price-section {
+            background: #f9f9f9;
+            border: 2px solid #4f847e;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 28px;
+            color: #012e29;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .price-label {
+            color: #666;
+            text-align: center;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 18px;
+            background: #ef4b26;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(239,75,38,0.3);
+        }
+
+        .add-to-cart-btn:hover {
+            background: #d43d1a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239,75,38,0.4);
+        }
+
+        .fast-delivery-notice {
+            display: flex;
+            gap: 15px;
+            align-items: start;
+            background: #fffbf0;
+            border: 2px solid #ef4b26;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+
+        .notice-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .notice-content {
+            flex: 1;
+        }
+
+        .notice-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #012e29;
+            margin-bottom: 5px;
+        }
+
+        .notice-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* Tabs Section */
+        .tabs-section {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 20px;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 30px;
+        }
+
+        .tab-button {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            margin-bottom: -2px;
+        }
+
+        .tab-button:hover {
+            color: #4f847e;
+        }
+
+        .tab-button.active {
+            color: #012e29;
+            border-bottom-color: #ef4b26;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .description-text {
+            font-size: 16px;
+            line-height: 2;
+            color: #555;
+        }
+
+        /* Comment Form */
+        .comment-form-container {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #4f847e;
+        }
+
+        .comment-form-title {
+            font-size: 20px;
+            color: #012e29;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #012e29;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #4f847e;
+            background: white;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-comment-btn {
+            padding: 14px 30px;
+            background: #012e29;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .submit-comment-btn:hover {
+            background: #4f847e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(1,46,41,0.3);
+        }
+
+        .comments-divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #4f847e, transparent);
+            margin: 30px 0;
+        }
+
+        /* Comments Section */
+        .comment-item {
+            padding: 25px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .commenter-name {
+            font-weight: 600;
+            color: #012e29;
+            font-size: 16px;
+        }
+
+        .comment-rating {
+            color: #ef4b26;
+            font-size: 16px;
+        }
+
+        .comment-text {
+            color: #666;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .comment-date {
+            color: #999;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        /* Recommendations Section */
+        .recommendations-section {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 26px;
+            color: #012e29;
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .recommendation-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+        }
+
+        .rec-image {
+            width: 100%;
+            aspect-ratio: 1;
+            overflow: hidden;
+        }
+
+        .rec-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rec-info {
+            padding: 12px;
+        }
+
+        .rec-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #012e29;
+            margin-bottom: 5px;
+        }
+
+        .rec-price {
+            font-size: 16px;
+            color: #ef4b26;
+            font-weight: 700;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .product-main,
+            .tabs-section,
+            .recommendations-section {
+                padding: 25px;
+            }
+
+            .page-container {
+                padding: 20px 15px;
+            }
+
+            .product-info-section h1 {
+                font-size: 26px;
+            }
+
+            .tabs-header {
+                flex-wrap: wrap;
+            }
+
+            .tab-button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+
+            .recommendations-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  {% endblock extra_css %}
+
+  <div class="main-wrapper">
+   <div class="page-container">
+   <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+     <ul class="breadcrumb-list">
+      <li class="breadcrumb-item"><a href="{% url 'website:index' %}" class="breadcrumb-link">صفحه اصلی</a> <span class="breadcrumb-separator">◄</span></li>
+      <li class="breadcrumb-item"><a href="{% url 'shop:product-grid' %}" class="breadcrumb-link">فروشگاه</a> <span class="breadcrumb-separator">◄</span></li>
+      {% for cat in product.category.all %}
+      <li class="breadcrumb-item"><a href="{% url 'shop:product-grid' %}?category_id={{ child.id }}" class="breadcrumb-link">{{ cat.title }}</a> <span class="breadcrumb-separator">◄</span></li>
+      {% endfor %}
+      <li class="breadcrumb-item"><span class="breadcrumb-current">{{ product.title }}</span></li>
+     </ul>
+    </nav>
+    <!-- Product Main Section -->
+    <div class="product-main">
+     <div class="product-grid">
+      <!-- Images -->
+            <div class="product-image-section">
+                <div class="product-image rounded-lg overflow-hidden shadow">
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-full h-full object-cover">
+                </div>
+                {% if product.product_images.all %}
+                <div class="flex gap-2 mt-4 overflow-x-auto">
+                    {% for img in product.product_images.all %}
+                        <img src="{{ img.file.url }}" alt="{{ product.title }}" class="w-24 h-24 object-cover rounded cursor-pointer">
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+      <div class="product-info-section">
+       <h1 id="product-name">{{ product.title }}</h1>
+       <div class="product-origin" id="product-origin">
+       {% for category in object.category.all %}
+         دسته‌بندی:{{category.title}}
+         {% if not forloop.last %} ,{% endif %}
+        {% endfor %}
+ 
+       </div>
+
+    <div class="product-rating">
+        <span class="stars">
+            {% with avg=product.avg_rate|default:0|floatformat:0|add:0 %}
+                {% for i in "12345" %}
+                    {% if forloop.counter <= avg %}
+                        ★
+                    {% else %}
+                        ☆
+                    {% endif %}
+                {% endfor %}
+            {% endwith %}
+        </span>
+        <span class="rating-text">
+            ({{ product.avg_rate|default:"0.0" }} از ۵ - {{ reviews.count }} نظر)
+        </span>
+     </div>
+       <div class="brief-description" id="brief-description">
+       {{product.brief_description}}
+       </div>
+       <script>
+            const VARIANTS = [
+            {% for v in variants %}
+            {
+                id: {{ v.id }},
+                weight: {{ v.weight.id|default:"null" }},
+                grind: {{ v.grind_type.id|default:"null" }},
+                price: {{ v.price }},   // 🔴 عدد خام از DB
+                stock: {{ v.stock }},
+                label: "{{ v.weight.display_weight }} - {{ v.grind_type.grind_type }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        </script>
+
+
+       <!-- Weight Selection -->
+       <div class="selection-section" data-type="weight">
+            <label class="section-label">وزن بسته:</label>
+            <div class="options-grid">
+                {% for weight in available_weights %}
+                <div
+                    class="option-item {% if default_variant and default_variant.weight and weight.id == default_variant.weight.id %}selected{% endif %}"
+                    data-weight="{{ weight.id }}"
+                >
+                    {{ weight.display_weight }}
+                </div>
+                {% endfor %}
+            </div>
+            </div>
+
+        {% if available_grind_types %}
+       <!-- Grind Type Selection -->
+       <div class="selection-section" data-type="grind">
+            <label class="section-label">نوع آسیاب:</label>
+            <div class="options-grid">
+                {% for grind in available_grind_types %}
+                <div
+                    class="option-item {% if default_variant and default_variant.grind_type and grind.id == default_variant.grind_type.id %}selected{% endif %}"
+                    data-grind="{{ grind.id }}"
+                >
+                    {{ grind.grind_type }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+      {% endif %}
+       <!-- Quantity Selection -->
+       <div class="selection-section"><label class="section-label">تعداد:</label>
+        <div class="quantity-selector"><button class="quantity-btn decrease">−</button> <input type="number" class="quantity-input" value="1" min="1" max="99" readonly> <button class="quantity-btn increase">+</button>
+        </div>
+       </div>
+       <!-- Price Section -->
+       <div class="price-section">
+        <div class="price">
+        </div>
+        <div class="price-label">
+        </div>
+       </div>
+       <button class="add-to-cart-btn" onclick="addToCart()">افزودن به سبد خرید 🛒</button> 
+       <!-- Fast Delivery Notice -->
+       <div class="fast-delivery-notice">
+        <div class="notice-icon">
+         📝
+        </div>
+        <div class="notice-content">
+         <div class="notice-title">
+          ارسال سریع
+         </div>
+         <div class="notice-text">
+          برای ارسال فوری محصول، ۵۰ هزار تومان به هزینه اضافه می‌شود
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <!-- Tabs Section (Description & Comments) -->
+    <div class="tabs-section">
+     <div class="tabs-header"><button class="tab-button active">توضیحات کامل</button>
+      <button class="tab-button">نظرات مشتریان</button>
+     </div>
+     <div class="tab-content active">
+      <div class="description-text" id="full-description">
+       {{product.description}}
+      </div>
+     </div>
+     <div class="tab-content">
+     
+     <!-- Comment Section -->
+    <div class="comment-section-container">
+
+        {% if user.is_authenticated %}
+            <!-- Comment Form -->
+            <div class="comment-form-container">
+                <h3 class="comment-form-title">نظر خود را بنویسید</h3>
+                <form class="comment-form" id="commentForm" method="post" action="{% url 'review:submit-review' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="product" value="{{ product.id }}">
+                    
+                    <div class="form-group">
+                        <label for="rating-select" class="form-label">امتیاز شما:</label>
+                        <select name="rate" id="rating-select" class="form-select" required>
+                            <option value="">انتخاب امتیاز</option>
+                            <option value="5">★★★★★ عالی</option>
+                            <option value="4">★★★★☆ خوب</option>
+                            <option value="3">★★★☆☆ متوسط</option>
+                            <option value="2">★★☆☆☆ ضعیف</option>
+                            <option value="1">★☆☆☆☆ بسیار ضعیف</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="comment-text-input" class="form-label">نظر شما:</label>
+                        <textarea name="description" id="comment-text-input" class="form-textarea" rows="4" placeholder="نظر خود را در مورد این محصول بنویسید..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-comment-btn">ارسال نظر</button>
+                </form>
+            </div>
+            {% else %}
+                <!-- Not logged in -->
+                <div class="login-prompt bg-yellow-50 border-l-4 border-orange-500 p-4 rounded text-gray-700">
+                    <p>برای ارسال نظر لطفاً <a href="{% url 'accounts:login' %}" class="text-orange-600 font-semibold underline">وارد شوید</a> یا ثبت‌نام کنید.</p>
+                </div>
+            {% endif %}
+    </div>
+    <div class="comments-divider"></div>
+      
+      <!-- Existing Comments -->
+      {% for review in reviews %}
+      <div class="comment-item">
+       <div class="comment-header"><span class="commenter-name">{{review.user.user_profile.get_fullname}}</span>
+        <span class="comment-rating">
+        {% for i in "12345" %}
+            {% if forloop.counter <= review.rate %}
+                ★
+            {% else %}
+                ☆
+            {% endif %}
+        {% endfor %}
+        </span>
+       </div>
+       <p class="comment-text">{{review.description}}</p>
+       <div class="comment-date">
+        {{review.created_date|date:"Y-m-d h:i"}}
+       </div>
+      </div>
+      {% endfor %}
+    </div>
+    <!-- Recommendations Section -->
+    <div class="recommendations-section">
+     <h2 class="section-title" id="recommendations-title">محصولات پیشنهادی</h2>
+     <div class="recommendations-grid">
+      <div class="recommendation-card">
+       <div class="rec-image"><img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?w=400&amp;h=400&amp;fit=crop" alt="قهوه کلمبیا سوپریور" onerror="this.src=''; this.alt='تصویر محصول'; this.style.display='none';">
+       </div>
+       <div class="rec-info">
+        <div class="rec-title">
+         قهوه کلمبیا سوپریور
+        </div>
+        <div class="rec-price">
+         ۳۸۵,۰۰۰ تومان
+        </div>
+       </div>
+      </div>
+      <div class="recommendation-card">
+       <div class="rec-image"><img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=400&amp;h=400&amp;fit=crop" alt="قهوه اتیوپی یرگاچف" onerror="this.src=''; this.alt='تصویر محصول'; this.style.display='none';">
+       </div>
+       <div class="rec-info">
+        <div class="rec-title">
+         قهوه اتیوپی یرگاچف
+        </div>
+        <div class="rec-price">
+         ۴۲۰,۰۰۰ تومان
+        </div>
+       </div>
+      </div>
+      <div class="recommendation-card">
+       <div class="rec-image"><img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400&amp;h=400&amp;fit=crop" alt="قهوه گواتمالا آنتیگوا" onerror="this.src=''; this.alt='تصویر محصول'; this.style.display='none';">
+       </div>
+       <div class="rec-info">
+        <div class="rec-title">
+         قهوه گواتمالا آنتیگوا
+        </div>
+        <div class="rec-price">
+         ۳۹۵,۰۰۰ تومان
+        </div>
+       </div>
+      </div>
+      <div class="recommendation-card">
+       <div class="rec-image"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&amp;h=400&amp;fit=crop" alt="قهوه کنیا AA" onerror="this.src=''; this.alt='تصویر محصول'; this.style.display='none';">
+       </div>
+       <div class="rec-info">
+        <div class="rec-title">
+         قهوه کنیا AA
+        </div>
+        <div class="rec-price">
+         ۴۵۰,۰۰۰ تومان
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  <script>
+        function getQuantity() {
+            return parseInt(document.querySelector('.quantity-input').value, 10) || 1;
+        }
+
+        async function onConfigChange(config) {
+            document.getElementById('product-name').textContent = config.product_name || defaultConfig.product_name;
+            document.getElementById('product-origin').textContent = config.product_origin || defaultConfig.product_origin;
+            document.getElementById('brief-description').textContent = config.brief_description || defaultConfig.brief_description;
+            document.getElementById('full-description').innerHTML = config.full_description || defaultConfig.full_description;
+            document.getElementById('recommendations-title').textContent = config.recommendations_title || defaultConfig.recommendations_title;
+        }
+        
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+        
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["product_name", config.product_name || defaultConfig.product_name],
+                ["product_origin", config.product_origin || defaultConfig.product_origin],
+                ["brief_description", config.brief_description || defaultConfig.brief_description],
+                ["full_description", config.full_description || defaultConfig.full_description],
+                ["recommendations_title", config.recommendations_title || defaultConfig.recommendations_title]
+            ]);
+        }
+        
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+        
+        // Tab functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabButtons.forEach((button, index) => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                button.classList.add('active');
+                tabContents[index].classList.add('active');
+            });
+        });
+        function toPersianNumber(str) { 
+            const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']; 
+            return str.toString().replace(/\d/g, d => map[d]);
+        } 
+        function formatPrice(price) {
+             const formatted = Number(price).toLocaleString('en-US'); 
+             return toPersianNumber(formatted) + ' تومان'; 
+        }
+
+        
+        /* =========================
+        Variant Selection Logic
+        ========================= */
+
+        // read initial backend-selected options
+        let selectedWeight = document.querySelector('.option-item.selected[data-weight]')?.dataset.weight || null;
+        let selectedGrind  = document.querySelector('.option-item.selected[data-grind]')?.dataset.grind  || null;
+
+        const priceEl = document.querySelector('.price');
+        const priceLabelEl = document.querySelector('.price-label');
+
+        /**
+        * Find matching variant based on current selections
+        */
+        function getSelectedVariant() {
+            return VARIANTS.find(v =>
+                String(v.weight) === String(selectedWeight) &&
+                String(v.grind)  === String(selectedGrind)
+            );
+        }
+
+        /**
+        * Update price & label UI
+        */
+        function updatePrice() {
+            const variant = getSelectedVariant();
+
+            if (!variant) {
+                priceEl.innerText = '—';
+                priceLabelEl.innerText = 'این ترکیب موجود نیست';
+                return;
+            }
+
+            if (variant.stock <= 0) {
+                priceEl.innerText = 'ناموجود';
+                priceLabelEl.innerText = '';
+                return;
+            }
+
+            const quantity = getQuantity();
+            const totalPrice = variant.price * quantity;
+
+            priceEl.innerText = formatPrice(totalPrice) + ' تومان';
+            priceLabelEl.innerText = `قیمت ${variant.label} × ${toPersianNumber(quantity)}`;
+        }
+
+
+
+        /**
+        * Handle option selection (weight / grind)
+        */
+        function handleOptionClick(item) {
+            const section = item.closest('.selection-section');
+
+            // remove selected state from siblings
+            section.querySelectorAll('.option-item').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // apply selected state
+            item.classList.add('selected');
+
+            // update selected values
+            if (item.dataset.weight) selectedWeight = item.dataset.weight;
+            if (item.dataset.grind)  selectedGrind  = item.dataset.grind;
+
+            updatePrice();
+        }
+
+        /* =========================
+        Event Bindings
+        ========================= */
+
+        // option selection
+        document.querySelectorAll('.option-item').forEach(item => {
+            item.addEventListener('click', () => handleOptionClick(item));
+        });
+
+        // initialize price on page load
+        updatePrice();
+
+
+        /* =========================
+        Quantity Selector
+        ========================= */
+
+        const quantityInput = document.querySelector('.quantity-input');
+        const decreaseBtn = document.querySelector('.quantity-btn.decrease');
+        const increaseBtn = document.querySelector('.quantity-btn.increase');
+
+        decreaseBtn.addEventListener('click', () => {
+            let value = parseInt(quantityInput.value, 10);
+            if (value > 1) {
+                quantityInput.value = value - 1;
+                updatePrice();   // ✅
+            }
+        });
+
+        increaseBtn.addEventListener('click', () => {
+            let value = parseInt(quantityInput.value, 10);
+            if (value < 99) {
+                quantityInput.value = value + 1;
+                updatePrice();   // ✅
+            }
+        });
+
+        function addToCart() {
+            const variant = getSelectedVariant();
+
+            if (!variant || variant.stock <= 0) {
+                alert('این محصول در حال حاضر موجود نیست');
+                return;
+            }
+
+            const quantity = getQuantity();
+
+            fetch("{% url 'cart:session-add-product' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams({
+                    variant_id: variant.id,
+                    quantity: quantity
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    $("#total-cart-item-count").text(response.total_quantity);
+                }
+            });
+        }
+
+
+        
+
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ad4272895be9250',t:'MTc2NTYxNTE4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();
+ </script>
+
+
+{% endblock %}
